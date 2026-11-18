@@ -29,6 +29,9 @@ android {
 }
 
 dependencies {
+    implementation("com.github.bumptech.glide:glide:4.16.0")
+    implementation(libs.activity.ktx)
+    annotationProcessor("com.github.bumptech.glide:compiler:4.16.0")
     // Firebase BoM
     implementation(platform("com.google.firebase:firebase-bom:33.1.0"))
 

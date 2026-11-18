@@ -24,11 +24,18 @@ import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
-import com.google.firebase.storage.FirebaseStorage;
-import com.google.firebase.storage.StorageReference;
 
+import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class AdminEditProfileActivity extends AppCompatActivity {
 
@@ -39,6 +46,9 @@ public class AdminEditProfileActivity extends AppCompatActivity {
     private FirebaseAuth mAuth;
     private DatabaseReference mDatabase;
     private Uri imageUri;
+
+    // Supabase Secret Key para sa Profiles Storage Bucket Upload
+    private final String secretKey = "sb_secret_eMtJB80qGyRT5O3_v-vMPw_dGqJH9kk";
 
     private final ActivityResultLauncher<Intent> galleryLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
@@ -136,15 +146,81 @@ public class AdminEditProfileActivity extends AppCompatActivity {
         String userId = mAuth.getCurrentUser().getUid();
 
         if (imageUri != null) {
-            StorageReference fileRef = FirebaseStorage.getInstance().getReference("profile_pics/" + userId + ".jpg");
-            fileRef.putFile(imageUri).addOnSuccessListener(taskSnapshot -> {
-                fileRef.getDownloadUrl().addOnSuccessListener(uri -> {
-                    saveToDatabase(userId, name, phone, location, uri.toString());
-                });
-            }).addOnFailureListener(e -> Toast.makeText(this, "Image Upload Failed: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+            String mimeType = getContentResolver().getType(imageUri);
+            if (mimeType == null) {
+                mimeType = "image/jpeg";
+            }
+            String fileExtension = ".jpg";
+            if (mimeType.contains("png")) {
+                fileExtension = ".png";
+            } else if (mimeType.contains("webp")) {
+                fileExtension = ".webp";
+            }
+
+            final String finalMimeType = mimeType;
+            String fileName = userId + fileExtension;
+
+            // Tamang Supabase REST API upload endpoint at Public URL
+            String supabaseUploadUrl = "https://kwjlpljmxffittpkhbyz.supabase.co/storage/v1/object/profiles/" + fileName;
+            String publicImageUrl = "https://kwjlpljmxffittpkhbyz.supabase.co/storage/v1/object/public/profiles/" + fileName;
+
+            Toast.makeText(this, "Nag-a-upload ng profile pic sa Supabase...", Toast.LENGTH_SHORT).show();
+
+            ExecutorService executor = Executors.newSingleThreadExecutor();
+            executor.execute(() -> {
+                try {
+                    InputStream inputStream = getContentResolver().openInputStream(imageUri);
+                    byte[] imageBytes = readBytes(inputStream);
+                    if (inputStream != null) inputStream.close();
+
+                    URL url = new URL(supabaseUploadUrl);
+                    HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                    conn.setRequestMethod("POST");
+                    conn.setRequestProperty("apikey", secretKey);
+                    conn.setRequestProperty("Authorization", "Bearer " + secretKey);
+                    conn.setRequestProperty("Content-Type", finalMimeType);
+                    conn.setRequestProperty("x-upsert", "true");
+                    conn.setDoOutput(true);
+
+                    OutputStream os = conn.getOutputStream();
+                    os.write(imageBytes);
+                    os.flush();
+                    os.close();
+
+                    int responseCode = conn.getResponseCode();
+
+                    if (responseCode == HttpURLConnection.HTTP_OK || responseCode == HttpURLConnection.HTTP_CREATED) {
+                        runOnUiThread(() -> saveToDatabase(userId, name, phone, location, publicImageUrl));
+                    } else {
+                        BufferedReader br = new BufferedReader(new InputStreamReader(conn.getErrorStream()));
+                        StringBuilder sb = new StringBuilder();
+                        String line;
+                        while ((line = br.readLine()) != null) {
+                            sb.append(line);
+                        }
+                        String errorDetails = sb.toString();
+                        runOnUiThread(() -> Toast.makeText(this, "Supabase Error " + responseCode + ": " + errorDetails, Toast.LENGTH_LONG).show());
+                    }
+                    conn.disconnect();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    runOnUiThread(() -> Toast.makeText(this, "Exception: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                }
+            });
         } else {
             saveToDatabase(userId, name, phone, location, null);
         }
+    }
+
+    private byte[] readBytes(InputStream inputStream) throws java.io.IOException {
+        ByteArrayOutputStream byteBuffer = new ByteArrayOutputStream();
+        int bufferSize = 1024;
+        byte[] buffer = new byte[bufferSize];
+        int len;
+        while ((len = inputStream.read(buffer)) != -1) {
+            byteBuffer.write(buffer, 0, len);
+        }
+        return byteBuffer.toByteArray();
     }
 
     private void saveToDatabase(String userId, String name, String phone, String location, String imageUrl) {
@@ -156,7 +232,7 @@ public class AdminEditProfileActivity extends AppCompatActivity {
 
         mDatabase.child("FisherTech").child("Users").child(userId).updateChildren(updates)
                 .addOnSuccessListener(aVoid -> {
-                    Toast.makeText(this, "Profile updated!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Admin profile updated successfully!", Toast.LENGTH_SHORT).show();
                     finish();
                 })
                 .addOnFailureListener(e -> Toast.makeText(this, "Update failed: " + e.getMessage(), Toast.LENGTH_SHORT).show());

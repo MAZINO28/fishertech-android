@@ -14,20 +14,30 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.google.android.material.button.MaterialButton;
-import com.google.firebase.database.*;
 import java.util.ArrayList;
 import java.util.List;
-import com.google.firebase.storage.FirebaseStorage;
-import com.google.firebase.storage.StorageReference;
-import com.google.firebase.storage.StorageMetadata;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class BuoyViewActivity extends AppCompatActivity {
 
     private RecyclerView rvBuoyList;
     private BuoyAdapter adapter;
     private List<BuoyModel> buoyList;
-    private DatabaseReference dbRef;
-    private static final String TAG = "BuoyViewDebug"; // Tag para sa Logcat
+    private static final String TAG = "BuoyViewDebug";
+
+    // Supabase Secret Key
+    private final String secretKey = "sb_secret_eMtJB80qGyRT5O3_v-vMPw_dGqJH9kk";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,37 +50,81 @@ public class BuoyViewActivity extends AppCompatActivity {
         rvBuoyList.setLayoutManager(new LinearLayoutManager(this));
 
         buoyList = new ArrayList<>();
-        adapter = new BuoyAdapter(buoyList, this); // Pinasa ang context
+        adapter = new BuoyAdapter(buoyList, this);
         rvBuoyList.setAdapter(adapter);
 
         MaterialButton btnRefresh = findViewById(R.id.btnRefresh);
-        btnRefresh.setOnClickListener(v -> fetchDataFromFirebase());
+        btnRefresh.setOnClickListener(v -> fetchBuoyImagesFromSupabase());
 
-        fetchDataFromFirebase();
+        fetchBuoyImagesFromSupabase();
     }
 
-    private void fetchDataFromFirebase() {
-        FirebaseStorage storage = FirebaseStorage.getInstance();
-        StorageReference listRef = storage.getReference().child("buoys");
+    private void fetchBuoyImagesFromSupabase() {
+        // 💡 Pwede mong palitan ang 'fish-bucket' ng 'security-bucket' kung doon mo ilalagay ang mga larawan ng boya
+        String bucketName = "fish-bucket";
+        String supabaseListUrl = "https://kwjlpljmxffittpkhbyz.supabase.co/storage/v1/object/list/" + bucketName;
 
-        listRef.listAll().addOnSuccessListener(listResult -> {
-            buoyList.clear();
-            for (StorageReference item : listResult.getItems()) {
-                item.getMetadata().addOnSuccessListener(storageMetadata -> {
-                    long timeCreated = storageMetadata.getCreationTimeMillis();
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        executor.execute(() -> {
+            try {
+                URL url = new URL(supabaseListUrl);
+                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("POST");
+                conn.setRequestProperty("apikey", secretKey);
+                conn.setRequestProperty("Authorization", "Bearer " + secretKey);
+                conn.setRequestProperty("Content-Type", "application/json");
+                conn.setDoOutput(true);
 
-                    item.getDownloadUrl().addOnSuccessListener(uri -> {
-                        // Idagdag ang item sa list
-                        buoyList.add(new BuoyModel(uri.toString(), "Boya 1", timeCreated));
+                String jsonBody = "{\n" +
+                        "  \"prefix\": \"\",\n" +
+                        "  \"limit\": 100,\n" +
+                        "  \"offset\": 0,\n" +
+                        "  \"sortBy\": {\n" +
+                        "    \"column\": \"name\",\n" +
+                        "    \"order\": \"desc\"\n" +
+                        "  }\n" +
+                        "}";
 
-                        // Siguraduhing ma-notify ang adapter sa UI thread
-                        runOnUiThread(() -> adapter.notifyDataSetChanged());
-                    });
-                });
+                conn.getOutputStream().write(jsonBody.getBytes());
+                conn.getOutputStream().flush();
+                conn.getOutputStream().close();
+
+                int responseCode = conn.getResponseCode();
+                if (responseCode == HttpURLConnection.HTTP_OK) {
+                    BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                    StringBuilder result = new StringBuilder();
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        result.append(line);
+                    }
+                    reader.close();
+
+                    JSONArray jsonArray = new JSONArray(result.toString());
+                    buoyList.clear();
+
+                    for (int i = 0; i < jsonArray.length(); i++) {
+                        JSONObject obj = jsonArray.getJSONObject(i);
+                        String fileName = obj.getString("name");
+
+                        if (fileName.equals(".emptyFolderPlaceholder")) continue;
+
+                        long createdAt = System.currentTimeMillis();
+
+                        // Public URL ng larawan batay sa napiling bucket
+                        String publicUrl = "https://kwjlpljmxffittpkhbyz.supabase.co/storage/v1/object/public/" + bucketName + "/" + fileName;
+
+                        buoyList.add(new BuoyModel(publicUrl, "Boya 1", createdAt));
+                    }
+
+                    runOnUiThread(() -> adapter.notifyDataSetChanged());
+                } else {
+                    runOnUiThread(() -> Toast.makeText(BuoyViewActivity.this, "Error fetching: " + responseCode, Toast.LENGTH_SHORT).show());
+                }
+                conn.disconnect();
+            } catch (Exception e) {
+                Log.e(TAG, "Exception: " + e.getMessage());
+                runOnUiThread(() -> Toast.makeText(BuoyViewActivity.this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show());
             }
-        }).addOnFailureListener(e -> {
-            // Pinalitan ang 'context' ng 'BuoyViewActivity.this'
-            Toast.makeText(BuoyViewActivity.this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
         });
     }
 
@@ -84,7 +138,7 @@ public class BuoyViewActivity extends AppCompatActivity {
         }
     }
 
-    // --- ADAPTER CLASS (Inayos para sa Glide context) ---
+    // --- ADAPTER CLASS ---
     private class BuoyAdapter extends RecyclerView.Adapter<BuoyAdapter.ViewHolder> {
         private List<BuoyModel> list;
         private AppCompatActivity activity;
@@ -105,19 +159,16 @@ public class BuoyViewActivity extends AppCompatActivity {
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
             BuoyModel item = list.get(position);
 
-            // 1. I-set ang Location
             holder.tvLocation.setText(item.location != null ? item.location : "Boya 1");
 
-            // 2. DITO MO ILAGAY YUNG DATE/TIME LOGIC
             if (item.captured_at != null && item.captured_at > 0) {
-                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("MMM dd, yyyy - hh:mm a", java.util.Locale.getDefault());
-                String dateString = sdf.format(new java.util.Date(item.captured_at));
+                SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy - hh:mm a", Locale.getDefault());
+                String dateString = sdf.format(new Date(item.captured_at));
                 holder.tvTimestamp.setText("Petsa: " + dateString);
             } else {
                 holder.tvTimestamp.setText("Petsa: N/A");
             }
 
-            // 3. Glide: Dito pinapagana ang image loading
             Glide.with(activity)
                     .load(item.image_url)
                     .placeholder(android.R.drawable.ic_menu_gallery)

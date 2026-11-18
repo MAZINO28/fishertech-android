@@ -39,7 +39,7 @@ public class DashboardActivity extends AppCompatActivity {
     private TextView tvReportUserName, tvReportCategory, tvAnnouncementMessage, tvReportAdditional, tvAnnouncementTime;
     private ImageView ivWeatherIcon, ivReportAuthorProfile;
     private BottomNavigationView bottomNav;
-    private CardView cardBuoyPhoto, cardRecentAnnouncement;
+    private CardView cardBuoyPhoto, cardRecentAnnouncement, cardFishCatch; // ✅ Idinagdag ang cardFishCatch dito
     private SwipeRefreshLayout swipeRefreshLayout;
 
     private DatabaseReference mDatabaseSensors, mDatabaseReports;
@@ -85,6 +85,13 @@ public class DashboardActivity extends AppCompatActivity {
             });
         }
 
+        // ✅ Idinagdag ang click listener para sa Mga Huli ng Isda card
+        if (cardFishCatch != null) {
+            cardFishCatch.setOnClickListener(v -> {
+                startActivity(new Intent(DashboardActivity.this, FishCatchActivity.class));
+            });
+        }
+
         // ✅ Pag-click sa Abiso button sa loob ng custom toolbar
         View toolbarView = findViewById(R.id.toolbar);
         if (toolbarView != null) {
@@ -101,7 +108,6 @@ public class DashboardActivity extends AppCompatActivity {
     }
 
     // ✅ Simulan ang badge listener tuwing nakikita ang screen
-    // (babasahin ulit ang "last seen" pagbalik mula sa NotificationActivity)
     @Override
     protected void onStart() {
         super.onStart();
@@ -143,6 +149,7 @@ public class DashboardActivity extends AppCompatActivity {
         ivWeatherIcon = findViewById(R.id.ivWeatherIcon);
         cardBuoyPhoto = findViewById(R.id.cardBuoyPhoto);
         cardRecentAnnouncement = findViewById(R.id.cardRecentAnnouncement);
+        cardFishCatch = findViewById(R.id.cardFishCatch); // ✅ I-initialize ang cardFishCatch dito
         bottomNav = findViewById(R.id.bottomNav);
 
         swipeRefreshLayout = findViewById(R.id.swipeRefreshLayout);
@@ -151,12 +158,11 @@ public class DashboardActivity extends AppCompatActivity {
     // ================== UNREAD BADGE ==================
 
     private void startBadgeListener() {
-        if (badgeListener != null) return; // may active na
+        if (badgeListener != null) return;
 
         badgeListener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                // Laging kunin ang pinakabagong "last seen" sa bawat update
                 long lastSeen = Notificationprefs.getLastSeen(DashboardActivity.this);
 
                 int unreadCount = 0;
@@ -164,7 +170,6 @@ public class DashboardActivity extends AppCompatActivity {
                     Long createdAt = snap.child("created_at").getValue(Long.class);
                     if (createdAt == null) continue;
 
-                    // Bilangin lang ang mas bago kaysa sa huling nabasa
                     if (createdAt <= lastSeen) continue;
 
                     unreadCount++;

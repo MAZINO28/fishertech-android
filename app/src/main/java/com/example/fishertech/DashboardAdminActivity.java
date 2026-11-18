@@ -46,14 +46,13 @@ public class DashboardAdminActivity extends AppCompatActivity {
 
     private View btnNotification;
     private BottomNavigationView bottomNav;
-    private CardView cardBuoyPhoto, cardUsers, cardActiveBuoys, cardReports, cardRecentAnnouncement;
+    private CardView cardBuoyPhoto, cardUsers, cardActiveBuoys, cardReports, cardRecentAnnouncement, cardFishCatch;
 
     private DatabaseReference mDatabaseSensors;
     private DatabaseReference mRefUsers;
     private DatabaseReference mRefReports;
     private DatabaseReference mRefBuoys;
 
-    // ✅ Para sa Real-time Notification Badge Listener
     private DatabaseReference notifRef;
     private ValueEventListener badgeListener;
     private BottomNavigationBadgeListener bottomNavigationBadgeListener;
@@ -81,7 +80,6 @@ public class DashboardAdminActivity extends AppCompatActivity {
         fetchLiveWeather();
         fetchLatestAnnouncement();
 
-        // ✅ Swipe-to-Refresh Listener
         if (swipeRefreshLayout != null) {
             swipeRefreshLayout.setOnRefreshListener(() -> {
                 fetchLiveWeather();
@@ -97,7 +95,6 @@ public class DashboardAdminActivity extends AppCompatActivity {
         bottomNavigationBadgeListener = new BottomNavigationBadgeListener(this, bottomNav);
     }
 
-    // ✅ Simulan ang badge listener tuwing nakikita ang screen
     @Override
     protected void onStart() {
         super.onStart();
@@ -105,7 +102,6 @@ public class DashboardAdminActivity extends AppCompatActivity {
         bottomNavigationBadgeListener.start();
     }
 
-    // ✅ Itigil ang listener kapag lumipat ng ibang screen para walang memory leak
     @Override
     protected void onStop() {
         super.onStop();
@@ -121,8 +117,6 @@ public class DashboardAdminActivity extends AppCompatActivity {
         }
         startBadgeListener();
     }
-
-    // ================== UNREAD BADGE SYSTEM ==================
 
     private void startBadgeListener() {
         if (badgeListener != null) return;
@@ -161,7 +155,6 @@ public class DashboardAdminActivity extends AppCompatActivity {
     }
 
     private void updateBadge(int unreadCount) {
-        // ✅ Sinusubukang hanapin ang badge view nang diretso o sa loob ng toolbar/container
         TextView tvBadge = findViewById(R.id.tvNotificationBadge);
 
         if (tvBadge == null) {
@@ -185,8 +178,6 @@ public class DashboardAdminActivity extends AppCompatActivity {
             tvBadge.setVisibility(View.GONE);
         }
     }
-
-    // ========================================================
 
     private void initViews() {
         tvMainTemp = findViewById(R.id.tvMainTemp);
@@ -214,9 +205,9 @@ public class DashboardAdminActivity extends AppCompatActivity {
         cardActiveBuoys = findViewById(R.id.cardActiveBuoys);
         cardReports = findViewById(R.id.cardReports);
         cardRecentAnnouncement = findViewById(R.id.cardRecentAnnouncement);
+        cardFishCatch = findViewById(R.id.cardFishCatch);
         swipeRefreshLayout = findViewById(R.id.swipeRefreshLayout);
 
-        // ✅ Inaayos ang paghahanap sa notification container gamit ang tamang ID sa bagong toolbar layout
         View toolbarView = findViewById(R.id.toolbar);
         if (toolbarView != null) {
             btnNotification = toolbarView.findViewById(R.id.btnNotificationContainer);
@@ -530,6 +521,11 @@ public class DashboardAdminActivity extends AppCompatActivity {
         if (cardBuoyPhoto != null) {
             cardBuoyPhoto.setOnClickListener(v -> {
                 startActivity(new Intent(DashboardAdminActivity.this, BuoyViewActivity.class));
+            });
+        }
+        if (cardFishCatch != null) {
+            cardFishCatch.setOnClickListener(v -> {
+                startActivity(new Intent(DashboardAdminActivity.this, FishCatchActivity.class));
             });
         }
         if (cardUsers != null) {
