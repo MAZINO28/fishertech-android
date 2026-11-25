@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
 import android.text.TextUtils;
+import android.util.Patterns;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -93,6 +94,7 @@ public class LoginActivity extends AppCompatActivity {
 
             mDatabase.child("FisherTech").child("Users").child(user.getUid())
                     .child("last_login").setValue(System.currentTimeMillis());
+
             // ADMIN QUICK CHECK
             if ("admin@fishertech.com".equals(user.getEmail())) {
                 startActivity(new Intent(LoginActivity.this, DashboardAdminActivity.class));
@@ -106,35 +108,64 @@ public class LoginActivity extends AppCompatActivity {
                         @Override
                         public void onDataChange(@NonNull DataSnapshot snapshot) {
                             if (snapshot.exists()) {
-                                // Check if disabled attribute exists
                                 Boolean isDisabled = snapshot.child("disable").getValue(Boolean.class);
                                 if (isDisabled != null && isDisabled) {
                                     mAuth.signOut();
-                                    Toast.makeText(LoginActivity.this, "Your account is disabled.", Toast.LENGTH_LONG).show();
+                                    Toast.makeText(LoginActivity.this, "Naka-disable ang iyong account.", Toast.LENGTH_LONG).show();
                                 } else {
                                     startActivity(new Intent(LoginActivity.this, DashboardActivity.class));
                                     finish();
                                 }
                             } else {
-                                // ACCOUNT DELETED BY ADMIN
                                 mAuth.signOut();
-                                Toast.makeText(LoginActivity.this, "Your account record was removed by Admin.", Toast.LENGTH_LONG).show();
+                                Toast.makeText(LoginActivity.this, "Tinanggal ng Admin ang rekord ng iyong account.", Toast.LENGTH_LONG).show();
                             }
                         }
 
-                        @Override public void onCancelled(@NonNull DatabaseError error) {}
+                        @Override
+                        public void onCancelled(@NonNull DatabaseError error) {
+                            Toast.makeText(LoginActivity.this, "Hindi ma-verify ang account ngayon.", Toast.LENGTH_SHORT).show();
+                        }
                     });
         }
     }
 
     private void resetPassword() {
         String userEmail = email.getText().toString().trim();
+
         if (TextUtils.isEmpty(userEmail)) {
-            email.setError("Ilagay ang email");
+            email.setError("Ilagay muna ang iyong email address");
+            email.requestFocus();
+            Toast.makeText(this, "Ilagay ang email address upang makatanggap ng reset link.", Toast.LENGTH_SHORT).show();
             return;
         }
-        mAuth.sendPasswordResetEmail(userEmail).addOnCompleteListener(task -> {
-            if (task.isSuccessful()) Toast.makeText(this, "Reset link sent.", Toast.LENGTH_SHORT).show();
-        });
+
+        if (!Patterns.EMAIL_ADDRESS.matcher(userEmail).matches()) {
+            email.setError("Ilagay ang wastong email address");
+            email.requestFocus();
+            return;
+        }
+
+        tvForgotPassword.setEnabled(false);
+        mAuth.sendPasswordResetEmail(userEmail)
+                .addOnCompleteListener(task -> {
+                    tvForgotPassword.setEnabled(true);
+                    if (task.isSuccessful()) {
+                        Toast.makeText(
+                                LoginActivity.this,
+                                "Naipadala na ang password reset link sa " + userEmail + ". I-check ang Inbox o Spam.",
+                                Toast.LENGTH_LONG
+                        ).show();
+                    } else {
+                        String errorMsg = (task.getException() != null && task.getException().getMessage() != null)
+                                ? task.getException().getMessage()
+                                : "Hindi naipadala ang reset link.";
+                        Toast.makeText(
+                                LoginActivity.this,
+                                "Nabigo ang pagpapadala: " + errorMsg,
+                                Toast.LENGTH_LONG
+                        ).show();
+                    }
+                });
     }
 }

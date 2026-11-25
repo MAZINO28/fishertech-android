@@ -50,7 +50,7 @@
         android:layout_height="wrap_content"
         android:layout_margin="16dp"
         android:text="Refresh Images"
-        android:backgroundTint="#2E7D32"
+        android:backgroundTint="#1E4D6B"
         app:cornerRadius="12dp"/>
 
 </LinearLayout>

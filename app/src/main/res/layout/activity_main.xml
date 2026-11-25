@@ -83,7 +83,7 @@
             android:id="@+id/tvForgotPassword"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Forgot Password?"
+            android:text="Nakalimutan ang Password?"
             android:textColor="#2F5F8F"
             android:textStyle="bold"
             android:layout_gravity="end"

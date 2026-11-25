@@ -24,7 +24,6 @@ public class SettingsActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
 
         super.onCreate(savedInstanceState);
@@ -32,94 +31,55 @@ public class SettingsActivity extends AppCompatActivity {
 
         // TOOLBAR
         toolbar = findViewById(R.id.toolbar);
-
         setSupportActionBar(toolbar);
 
         if (getSupportActionBar() != null) {
-
             getSupportActionBar().setDisplayShowTitleEnabled(false);
-
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
 
         // INITIALIZE VIEWS
         switchWeather = findViewById(R.id.switchWeather);
-
         btnChangePassword = findViewById(R.id.btnChangePassword);
-
         btnHelp = findViewById(R.id.btnHelp);
-
         btnPrivacy = findViewById(R.id.btnPrivacy);
-
         btnAbout = findViewById(R.id.btnAbout);
 
         // WEATHER ALERT SWITCH
         switchWeather.setOnCheckedChangeListener((buttonView, isChecked) -> {
-
-            String status;
-
-            if (isChecked) {
-                status = "ON";
-            } else {
-                status = "OFF";
-            }
-
-            Toast.makeText(
-                    this,
-                    "Weather Alerts: " + status,
-                    Toast.LENGTH_SHORT
-            ).show();
+            String status = isChecked ? "ON" : "OFF";
+            Toast.makeText(this, "Weather Alerts: " + status, Toast.LENGTH_SHORT).show();
         });
 
         // CHANGE PASSWORD
         btnChangePassword.setOnClickListener(v -> {
-
-            Intent intent =
-                    new Intent(
-                            SettingsActivity.this,
-                            ChangePasswordActivity.class
-                    );
-
+            Intent intent = new Intent(SettingsActivity.this, ChangePasswordActivity.class);
             startActivity(intent);
         });
 
-        // HELP
+        // HELP AND SUPPORT
         btnHelp.setOnClickListener(v -> {
-
-            Toast.makeText(
-                    this,
-                    "Contact FisherTech Support",
-                    Toast.LENGTH_SHORT
-            ).show();
+            Intent intent = new Intent(SettingsActivity.this, HelpSupportActivity.class);
+            startActivity(intent);
         });
 
         // PRIVACY POLICY
         btnPrivacy.setOnClickListener(v -> {
-
-            Toast.makeText(
-                    this,
-                    "FisherTech protects user information and sensor data.",
-                    Toast.LENGTH_LONG
-            ).show();
+            Intent intent = new Intent(SettingsActivity.this, PrivacyPolicyActivity.class);
+            startActivity(intent);
         });
 
         // ABOUT
         btnAbout.setOnClickListener(v -> {
-
-            Toast.makeText(
-                    this,
-                    "FisherTech v1.0.0\nDeveloped for fishermen safety and monitoring.",
-                    Toast.LENGTH_LONG
-            ).show();
+            Intent intent = new Intent(SettingsActivity.this, AboutActivity.class);
+            startActivity(intent);
         });
     }
 
     // BACK BUTTON
     @Override
     public boolean onSupportNavigateUp() {
-
-        onBackPressed();
-
+        finish();
         return true;
     }
 }

@@ -115,7 +115,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="4dp"
                             android:layout_marginBottom="10dp"
-                            android:text="System Overview"
+                            android:text="Pangkalahatang-ideya ng Sistema"
                             android:textColor="#333333"
                             android:textSize="14sp"
                             android:textStyle="bold" />
@@ -391,7 +391,7 @@
                                     <TextView
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:text="Larawan mula sa Boya"
+                                        android:text="Suriin ang Seguridad ng Boya"
                                         android:textColor="#E0E0E0"
                                         android:textSize="11sp" />
 
@@ -399,7 +399,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="4dp"
-                                        android:text="Tingnan"
+                                        android:text="Bantay-Boya"
                                         android:textColor="#FFFFFF"
                                         android:textSize="18sp"
                                         android:textStyle="bold" />
@@ -425,18 +425,18 @@
                                 android:padding="16dp"
                                 android:orientation="vertical"
                                 android:gravity="center"
-                                android:background="#2E7D32">
+                                android:background="#4A90E2">
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Mga Huli ng Isda"
+                                    android:text="Isda sa Lambat"
                                     android:textColor="#E0E0E0"
                                     android:textSize="11sp"
                                     android:gravity="center"/>
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Tingnan"
+                                    android:text="Suriin ang Lambat"
                                     android:textStyle="bold"
                                     android:textColor="#FFFFFF"
                                     android:textSize="18sp"

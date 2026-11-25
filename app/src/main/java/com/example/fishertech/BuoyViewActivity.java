@@ -36,8 +36,8 @@ public class BuoyViewActivity extends AppCompatActivity {
     private List<BuoyModel> buoyList;
     private static final String TAG = "BuoyViewDebug";
 
-    // Supabase Secret Key
-    private final String secretKey = "sb_secret_eMtJB80qGyRT5O3_v-vMPw_dGqJH9kk";
+    // Mas ligtas gamitin ang anon/publishable key sa Android app kaysa secret key
+    private final String supabaseApiKey = "sb_secret_eMtJB80qGyRT5O3_v-vMPw_dGqJH9kk";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,8 +60,7 @@ public class BuoyViewActivity extends AppCompatActivity {
     }
 
     private void fetchBuoyImagesFromSupabase() {
-        // 💡 Pwede mong palitan ang 'fish-bucket' ng 'security-bucket' kung doon mo ilalagay ang mga larawan ng boya
-        String bucketName = "fish-bucket";
+        String bucketName = "security-bucket";
         String supabaseListUrl = "https://kwjlpljmxffittpkhbyz.supabase.co/storage/v1/object/list/" + bucketName;
 
         ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -70,8 +69,8 @@ public class BuoyViewActivity extends AppCompatActivity {
                 URL url = new URL(supabaseListUrl);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("POST");
-                conn.setRequestProperty("apikey", secretKey);
-                conn.setRequestProperty("Authorization", "Bearer " + secretKey);
+                conn.setRequestProperty("apikey", supabaseApiKey);
+                conn.setRequestProperty("Authorization", "Bearer " + supabaseApiKey);
                 conn.setRequestProperty("Content-Type", "application/json");
                 conn.setDoOutput(true);
 
@@ -110,7 +109,6 @@ public class BuoyViewActivity extends AppCompatActivity {
 
                         long createdAt = System.currentTimeMillis();
 
-                        // Public URL ng larawan batay sa napiling bucket
                         String publicUrl = "https://kwjlpljmxffittpkhbyz.supabase.co/storage/v1/object/public/" + bucketName + "/" + fileName;
 
                         buoyList.add(new BuoyModel(publicUrl, "Boya 1", createdAt));
