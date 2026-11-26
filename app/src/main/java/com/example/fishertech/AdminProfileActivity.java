@@ -2,11 +2,11 @@ package com.example.fishertech;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
@@ -16,7 +16,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.bumptech.glide.Glide; // IMPORTANTE: Glide library
+import com.bumptech.glide.Glide;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -32,6 +32,9 @@ public class AdminProfileActivity extends AppCompatActivity {
     private TextView tvProfileName, tvProfileEmail, tvProfilePhone, tvProfileLocation, tvHeaderName;
     private FirebaseAuth mAuth;
     private DatabaseReference mDatabase;
+    private DatabaseReference userProfileRef;
+    private ValueEventListener profileListener;
+    private boolean isLoggingOut = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,6 +49,19 @@ public class AdminProfileActivity extends AppCompatActivity {
         initViews();
         loadUserProfile();
         setupClickListeners();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        removeProfileListener();
+    }
+
+    private void removeProfileListener() {
+        if (userProfileRef != null && profileListener != null) {
+            userProfileRef.removeEventListener(profileListener);
+        }
+        profileListener = null;
     }
 
     private void initViews() {
@@ -72,10 +88,12 @@ public class AdminProfileActivity extends AppCompatActivity {
         if (mAuth.getCurrentUser() == null) return;
 
         String userId = mAuth.getCurrentUser().getUid();
-
-        mDatabase.child("FisherTech").child("Users").child(userId).addValueEventListener(new ValueEventListener() {
+        userProfileRef = mDatabase.child("FisherTech").child("Users").child(userId);
+        profileListener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (isLoggingOut || mAuth.getCurrentUser() == null) return;
+
                 if (snapshot.exists()) {
                     String name = snapshot.child("name").getValue(String.class);
                     String email = snapshot.child("email").getValue(String.class);
@@ -89,7 +107,6 @@ public class AdminProfileActivity extends AppCompatActivity {
                     tvProfilePhone.setText(phone != null ? phone : "--");
                     tvProfileLocation.setText(location != null ? location : "--");
 
-                    // DITO ANG GLIDE: I-load ang dynamic image
                     if (imageUrl != null && !imageUrl.isEmpty()) {
                         Glide.with(AdminProfileActivity.this)
                                 .load(imageUrl)
@@ -104,9 +121,11 @@ public class AdminProfileActivity extends AppCompatActivity {
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                Toast.makeText(AdminProfileActivity.this, error.getMessage(), Toast.LENGTH_SHORT).show();
+                if (isLoggingOut || mAuth.getCurrentUser() == null) return;
+                Log.w("AdminProfileActivity", "Database error: " + error.getMessage());
             }
-        });
+        };
+        userProfileRef.addValueEventListener(profileListener);
     }
 
     private void setupClickListeners() {
@@ -128,6 +147,8 @@ public class AdminProfileActivity extends AppCompatActivity {
         });
 
         btnLogout.setOnClickListener(v -> {
+            isLoggingOut = true;
+            removeProfileListener();
             mAuth.signOut();
             Intent intent = new Intent(AdminProfileActivity.this, LoginActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

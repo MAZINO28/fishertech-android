@@ -2,6 +2,7 @@ package com.example.fishertech;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -16,7 +17,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.bumptech.glide.Glide; // IMPORTANTE: Glide library
+import com.bumptech.glide.Glide;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -34,6 +35,9 @@ public class ProfileActivity extends AppCompatActivity {
 
     private FirebaseAuth mAuth;
     private DatabaseReference mDatabase;
+    private DatabaseReference userProfileRef;
+    private ValueEventListener profileListener;
+    private boolean isLoggingOut = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,6 +52,19 @@ public class ProfileActivity extends AppCompatActivity {
         initViews();
         loadUserProfile();
         setupClickListeners();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        removeProfileListener();
+    }
+
+    private void removeProfileListener() {
+        if (userProfileRef != null && profileListener != null) {
+            userProfileRef.removeEventListener(profileListener);
+        }
+        profileListener = null;
     }
 
     private void initViews() {
@@ -74,11 +91,13 @@ public class ProfileActivity extends AppCompatActivity {
     private void loadUserProfile() {
         if (mAuth.getCurrentUser() != null) {
             String userId = mAuth.getCurrentUser().getUid();
-            mDatabase.child("FisherTech").child("Users").child(userId).addValueEventListener(new ValueEventListener() {
+            userProfileRef = mDatabase.child("FisherTech").child("Users").child(userId);
+            profileListener = new ValueEventListener() {
                 @Override
                 public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    if (isLoggingOut || mAuth.getCurrentUser() == null) return;
+
                     if (snapshot.exists()) {
-                        // Kunin ang mga data
                         String name = snapshot.child("name").getValue(String.class);
                         String email = snapshot.child("email").getValue(String.class);
                         String phone = snapshot.child("phone").getValue(String.class);
@@ -86,7 +105,6 @@ public class ProfileActivity extends AppCompatActivity {
                         String boatNum = snapshot.child("boat_number").getValue(String.class);
                         String imageUrl = snapshot.child("profile_pic").getValue(String.class);
 
-                        // I-set ang text
                         if (tvHeaderName != null) tvHeaderName.setText(name != null ? name : "Admin");
                         if (tvProfileName != null) tvProfileName.setText(name != null ? name : "--");
                         if (tvProfileEmail != null) tvProfileEmail.setText(email != null ? email : "--");
@@ -94,7 +112,6 @@ public class ProfileActivity extends AppCompatActivity {
                         if (tvProfileLocation != null) tvProfileLocation.setText(location != null ? location : "--");
                         if (tvProfileBoatNum != null) tvProfileBoatNum.setText(boatNum != null ? boatNum : "--");
 
-                        // DITO ANG GLIDE: I-load ang dynamic image mula sa URL
                         if (imageUrl != null && !imageUrl.isEmpty()) {
                             Glide.with(ProfileActivity.this)
                                     .load(imageUrl)
@@ -109,9 +126,11 @@ public class ProfileActivity extends AppCompatActivity {
 
                 @Override
                 public void onCancelled(@NonNull DatabaseError error) {
-                    Toast.makeText(ProfileActivity.this, error.getMessage(), Toast.LENGTH_SHORT).show();
+                    if (isLoggingOut || mAuth.getCurrentUser() == null) return;
+                    Log.w("ProfileActivity", "Database error: " + error.getMessage());
                 }
-            });
+            };
+            userProfileRef.addValueEventListener(profileListener);
         }
     }
 
@@ -126,6 +145,8 @@ public class ProfileActivity extends AppCompatActivity {
             startActivity(intent);
         });
         btnLogout.setOnClickListener(v -> {
+            isLoggingOut = true;
+            removeProfileListener();
             mAuth.signOut();
             Toast.makeText(this, "Logged out successfully", Toast.LENGTH_SHORT).show();
             Intent intent = new Intent(ProfileActivity.this, LoginActivity.class);

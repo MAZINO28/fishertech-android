@@ -1,6 +1,7 @@
 package com.example.fishertech;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -13,8 +14,10 @@ import com.google.android.material.switchmaterial.SwitchMaterial;
 
 public class SettingsActivity extends AppCompatActivity {
 
-    Toolbar toolbar;
+    public static final String PREFS_NAME = "FisherTechPrefs";
+    public static final String KEY_WEATHER_ALERTS = "weather_alerts_enabled";
 
+    Toolbar toolbar;
     SwitchMaterial switchWeather;
 
     TextView btnChangePassword;
@@ -22,12 +25,16 @@ public class SettingsActivity extends AppCompatActivity {
     TextView btnPrivacy;
     TextView btnAbout;
 
+    private SharedPreferences prefs;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
+
+        prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
 
         // TOOLBAR
         toolbar = findViewById(R.id.toolbar);
@@ -45,10 +52,15 @@ public class SettingsActivity extends AppCompatActivity {
         btnPrivacy = findViewById(R.id.btnPrivacy);
         btnAbout = findViewById(R.id.btnAbout);
 
+        // I-load ang naka-save na state (default: true / ON)
+        boolean isWeatherAlertOn = prefs.getBoolean(KEY_WEATHER_ALERTS, true);
+        switchWeather.setChecked(isWeatherAlertOn);
+
         // WEATHER ALERT SWITCH
         switchWeather.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            prefs.edit().putBoolean(KEY_WEATHER_ALERTS, isChecked).apply();
             String status = isChecked ? "ON" : "OFF";
-            Toast.makeText(this, "Weather Alerts: " + status, Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Babala sa Panahon: " + status, Toast.LENGTH_SHORT).show();
         });
 
         // CHANGE PASSWORD

@@ -1,6 +1,7 @@
 package com.example.fishertech;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -11,7 +12,6 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
-import androidx.appcompat.widget.Toolbar;
 import androidx.cardview.widget.CardView;
 import androidx.core.content.ContextCompat;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
@@ -33,7 +33,9 @@ import com.google.firebase.database.ValueEventListener;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 public class DashboardAdminActivity extends AppCompatActivity {
 
@@ -99,14 +101,18 @@ public class DashboardAdminActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
         startBadgeListener();
-        bottomNavigationBadgeListener.start();
+        if (bottomNavigationBadgeListener != null) {
+            bottomNavigationBadgeListener.start();
+        }
     }
 
     @Override
     protected void onStop() {
         super.onStop();
         stopBadgeListener();
-        bottomNavigationBadgeListener.stop();
+        if (bottomNavigationBadgeListener != null) {
+            bottomNavigationBadgeListener.stop();
+        }
     }
 
     @Override
@@ -119,7 +125,7 @@ public class DashboardAdminActivity extends AppCompatActivity {
     }
 
     private void startBadgeListener() {
-        if (badgeListener != null) return;
+        if (badgeListener != null || notifRef == null) return;
 
         badgeListener = new ValueEventListener() {
             @Override
@@ -344,29 +350,32 @@ public class DashboardAdminActivity extends AppCompatActivity {
                                 .getJSONObject(0).getString("icon");
                         setWeatherIcon(iconCode);
 
-                        String lowerDesc = weatherDesc.toLowerCase();
+                        String lowerDesc = weatherDesc.toLowerCase(Locale.ROOT);
+                        String tagalogDesc;
                         if (lowerDesc.contains("light rain")) {
-                            weatherDesc = "Mahinang ulan";
+                            tagalogDesc = "Mahinang ulan";
                         } else if (lowerDesc.contains("moderate rain")) {
-                            weatherDesc = "Katamtamang ulan";
+                            tagalogDesc = "Katamtamang ulan";
                         } else if (lowerDesc.contains("heavy intensity rain") || lowerDesc.contains("heavy rain")) {
-                            weatherDesc = "Malakas na ulan";
+                            tagalogDesc = "Malakas na ulan";
                         } else if (lowerDesc.contains("clear sky")) {
-                            weatherDesc = "Maliwanag";
+                            tagalogDesc = "Maliwanag";
                         } else if (lowerDesc.contains("few clouds") || lowerDesc.contains("scattered clouds") || lowerDesc.contains("broken clouds") || lowerDesc.contains("overcast clouds")) {
-                            weatherDesc = "Maulap";
+                            tagalogDesc = "Maulap";
                         } else if (lowerDesc.contains("thunderstorm")) {
-                            weatherDesc = "Bagyo / Pagkidlat";
+                            tagalogDesc = "Bagyo / Pagkidlat";
                         } else {
-                            weatherDesc = weatherDesc.substring(0, 1).toUpperCase() + weatherDesc.substring(1);
+                            tagalogDesc = weatherDesc.substring(0, 1).toUpperCase() + weatherDesc.substring(1);
                         }
 
                         if (tvMainTemp != null) {
                             tvMainTemp.setText(Math.round(temp) + "°");
                         }
                         if (tvCondition != null) {
-                            tvCondition.setText(weatherDesc + " • H:" + Math.round(tempMax) + "° L:" + Math.round(tempMin) + "°");
+                            tvCondition.setText(tagalogDesc + " • H:" + Math.round(tempMax) + "° L:" + Math.round(tempMin) + "°");
                         }
+
+                        triggerWeatherAlertIfNeeded(lowerDesc, tagalogDesc, temp);
 
                     } catch (JSONException e) {
                         Log.e("WeatherError", "JSON parsing error: " + e.getMessage());
@@ -377,6 +386,46 @@ public class DashboardAdminActivity extends AppCompatActivity {
 
         RequestQueue queue = Volley.newRequestQueue(this);
         queue.add(jsonObjectRequest);
+    }
+
+    private void triggerWeatherAlertIfNeeded(String lowerDesc, String tagalogCondition, double temp) {
+        SharedPreferences prefs = getSharedPreferences("FisherTechPrefs", MODE_PRIVATE);
+        boolean isWeatherAlertEnabled = prefs.getBoolean("admin_weather_alerts_enabled", true);
+        if (!isWeatherAlertEnabled) return;
+
+        boolean isHeavyRainOrStorm = lowerDesc.contains("heavy intensity rain")
+                || lowerDesc.contains("heavy rain")
+                || lowerDesc.contains("thunderstorm");
+
+        if (!isHeavyRainOrStorm) return;
+
+        long hourBucket = System.currentTimeMillis() / (60 * 60 * 1000L);
+        String notifKey = "weather_alert_" + hourBucket;
+
+        DatabaseReference notifNode = FirebaseDatabase.getInstance()
+                .getReference("FisherTech").child("notifications").child(notifKey);
+
+        notifNode.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (!snapshot.exists()) {
+                    long now = System.currentTimeMillis();
+                    Map<String, Object> alertMap = new HashMap<>();
+                    alertMap.put("title", "BABALA: " + tagalogCondition + "!");
+                    alertMap.put("message", "May " + tagalogCondition.toLowerCase(Locale.ROOT)
+                            + " sa lugar (" + Math.round(temp) + "°C). Mag-ingat sa paglaot.");
+                    alertMap.put("created_at", now);
+                    alertMap.put("type", "weather_alert");
+                    alertMap.put("target", "all");
+                    notifNode.setValue(alertMap);
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Log.e("WeatherAlert", "Failed to save weather alert: " + error.getMessage());
+            }
+        });
     }
 
     private void setWeatherIcon(String iconCode) {

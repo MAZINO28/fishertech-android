@@ -1,6 +1,7 @@
 package com.example.fishertech;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -31,7 +32,9 @@ import com.google.firebase.database.ValueEventListener;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 public class DashboardActivity extends AppCompatActivity {
 
@@ -39,7 +42,7 @@ public class DashboardActivity extends AppCompatActivity {
     private TextView tvReportUserName, tvReportCategory, tvAnnouncementMessage, tvReportAdditional, tvAnnouncementTime;
     private ImageView ivWeatherIcon, ivReportAuthorProfile;
     private BottomNavigationView bottomNav;
-    private CardView cardBuoyPhoto, cardRecentAnnouncement, cardFishCatch; // ✅ Idinagdag ang cardFishCatch dito
+    private CardView cardBuoyPhoto, cardRecentAnnouncement, cardFishCatch;
     private SwipeRefreshLayout swipeRefreshLayout;
 
     private DatabaseReference mDatabaseSensors, mDatabaseReports;
@@ -85,7 +88,7 @@ public class DashboardActivity extends AppCompatActivity {
             });
         }
 
-        // ✅ Idinagdag ang click listener para sa Mga Huli ng Isda card
+        // ✅ Click listener para sa Mga Huli ng Isda card
         if (cardFishCatch != null) {
             cardFishCatch.setOnClickListener(v -> {
                 startActivity(new Intent(DashboardActivity.this, FishCatchActivity.class));
@@ -112,7 +115,9 @@ public class DashboardActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
         startBadgeListener();
-        bottomNavigationBadgeListener.start();
+        if (bottomNavigationBadgeListener != null) {
+            bottomNavigationBadgeListener.start();
+        }
     }
 
     // ✅ Itigil ang listener kapag hindi na nakikita para walang stacking/leak
@@ -120,7 +125,9 @@ public class DashboardActivity extends AppCompatActivity {
     protected void onStop() {
         super.onStop();
         stopBadgeListener();
-        bottomNavigationBadgeListener.stop();
+        if (bottomNavigationBadgeListener != null) {
+            bottomNavigationBadgeListener.stop();
+        }
     }
 
     @Override
@@ -149,7 +156,7 @@ public class DashboardActivity extends AppCompatActivity {
         ivWeatherIcon = findViewById(R.id.ivWeatherIcon);
         cardBuoyPhoto = findViewById(R.id.cardBuoyPhoto);
         cardRecentAnnouncement = findViewById(R.id.cardRecentAnnouncement);
-        cardFishCatch = findViewById(R.id.cardFishCatch); // ✅ I-initialize ang cardFishCatch dito
+        cardFishCatch = findViewById(R.id.cardFishCatch);
         bottomNav = findViewById(R.id.bottomNav);
 
         swipeRefreshLayout = findViewById(R.id.swipeRefreshLayout);
@@ -158,7 +165,7 @@ public class DashboardActivity extends AppCompatActivity {
     // ================== UNREAD BADGE ==================
 
     private void startBadgeListener() {
-        if (badgeListener != null) return;
+        if (badgeListener != null || notifRef == null) return;
 
         badgeListener = new ValueEventListener() {
             @Override
@@ -343,29 +350,32 @@ public class DashboardActivity extends AppCompatActivity {
                                 .getJSONObject(0).getString("icon");
                         setWeatherIcon(iconCode);
 
-                        String lowerDesc = weatherDesc.toLowerCase();
+                        String lowerDesc = weatherDesc.toLowerCase(Locale.ROOT);
+                        String tagalogDesc;
                         if (lowerDesc.contains("light rain")) {
-                            weatherDesc = "Mahinang ulan";
+                            tagalogDesc = "Mahinang ulan";
                         } else if (lowerDesc.contains("moderate rain")) {
-                            weatherDesc = "Katamtamang ulan";
+                            tagalogDesc = "Katamtamang ulan";
                         } else if (lowerDesc.contains("heavy intensity rain") || lowerDesc.contains("heavy rain")) {
-                            weatherDesc = "Malakas na ulan";
+                            tagalogDesc = "Malakas na ulan";
                         } else if (lowerDesc.contains("clear sky")) {
-                            weatherDesc = "Maliwanag";
+                            tagalogDesc = "Maliwanag";
                         } else if (lowerDesc.contains("few clouds") || lowerDesc.contains("scattered clouds") || lowerDesc.contains("broken clouds") || lowerDesc.contains("overcast clouds")) {
-                            weatherDesc = "Maulap";
+                            tagalogDesc = "Maulap";
                         } else if (lowerDesc.contains("thunderstorm")) {
-                            weatherDesc = "Bagyo / Pagkidlat";
+                            tagalogDesc = "Bagyo / Pagkidlat";
                         } else {
-                            weatherDesc = weatherDesc.substring(0, 1).toUpperCase() + weatherDesc.substring(1);
+                            tagalogDesc = weatherDesc.substring(0, 1).toUpperCase() + weatherDesc.substring(1);
                         }
 
                         if (tvMainTemp != null) {
                             tvMainTemp.setText(Math.round(temp) + "°");
                         }
                         if (tvCondition != null) {
-                            tvCondition.setText(weatherDesc + " • H:" + Math.round(tempMax) + "° L:" + Math.round(tempMin) + "°");
+                            tvCondition.setText(tagalogDesc + " • H:" + Math.round(tempMax) + "° L:" + Math.round(tempMin) + "°");
                         }
+
+                        triggerWeatherAlertIfNeeded(lowerDesc, tagalogDesc, temp);
 
                     } catch (JSONException e) {
                         Log.e("WeatherError", "JSON parsing error: " + e.getMessage());
@@ -376,6 +386,46 @@ public class DashboardActivity extends AppCompatActivity {
 
         RequestQueue queue = Volley.newRequestQueue(this);
         queue.add(jsonObjectRequest);
+    }
+
+    private void triggerWeatherAlertIfNeeded(String lowerDesc, String tagalogCondition, double temp) {
+        SharedPreferences prefs = getSharedPreferences("FisherTechPrefs", MODE_PRIVATE);
+        boolean isWeatherAlertEnabled = prefs.getBoolean("weather_alerts_enabled", true);
+        if (!isWeatherAlertEnabled) return;
+
+        boolean isHeavyRainOrStorm = lowerDesc.contains("heavy intensity rain")
+                || lowerDesc.contains("heavy rain")
+                || lowerDesc.contains("thunderstorm");
+
+        if (!isHeavyRainOrStorm) return;
+
+        long hourBucket = System.currentTimeMillis() / (60 * 60 * 1000L);
+        String notifKey = "weather_alert_" + hourBucket;
+
+        DatabaseReference notifNode = FirebaseDatabase.getInstance()
+                .getReference("FisherTech").child("notifications").child(notifKey);
+
+        notifNode.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (!snapshot.exists()) {
+                    long now = System.currentTimeMillis();
+                    Map<String, Object> alertMap = new HashMap<>();
+                    alertMap.put("title", "BABALA: " + tagalogCondition + "!");
+                    alertMap.put("message", "May " + tagalogCondition.toLowerCase(Locale.ROOT)
+                            + " sa lugar (" + Math.round(temp) + "°C). Mag-ingat sa paglaot.");
+                    alertMap.put("created_at", now);
+                    alertMap.put("type", "weather_alert");
+                    alertMap.put("target", "all");
+                    notifNode.setValue(alertMap);
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Log.e("WeatherAlert", "Failed to save weather alert: " + error.getMessage());
+            }
+        });
     }
 
     private void setWeatherIcon(String iconCode) {

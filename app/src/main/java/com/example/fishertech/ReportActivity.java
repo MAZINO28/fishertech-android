@@ -35,11 +35,12 @@ import com.google.firebase.database.ValueEventListener;
 
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
-import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Map;
 
@@ -248,6 +249,7 @@ public class ReportActivity extends AppCompatActivity {
                     return;
                 }
 
+                List<ReportPost> loadedPosts = new ArrayList<>();
                 long totalChildren = snapshot.getChildrenCount();
                 final int[] processedCount = {0};
 
@@ -256,10 +258,11 @@ public class ReportActivity extends AppCompatActivity {
                     String desc = data.child("description").getValue(String.class);
                     String remarks = data.child("additional_remarks").getValue(String.class);
                     String uid = data.child("uid").getValue(String.class);
-                    Long createdAt = data.child("created_at").getValue(Long.class);
+                    Long createdAtObj = data.child("created_at").getValue(Long.class);
+                    final long createdAt = (createdAtObj != null) ? createdAtObj : 0L;
 
                     String timeString = "Kamakailan lang";
-                    if (createdAt != null) {
+                    if (createdAt > 0L) {
                         long currentTime = System.currentTimeMillis();
                         long timeDifference = currentTime - createdAt;
                         long oneDayMillis = 24L * 60L * 60L * 1000L;
@@ -294,28 +297,28 @@ public class ReportActivity extends AppCompatActivity {
                                 String name = userSnapshot.child("name").getValue(String.class);
                                 if (name == null) name = "Mangingisda";
                                 String profileImageUrl = userSnapshot.child("profile_pic").getValue(String.class);
-                                postList.add(0, new ReportPost(name, category, desc, remarks, finalTime, profileImageUrl));
+                                loadedPosts.add(new ReportPost(name, category, desc, remarks, finalTime, profileImageUrl, createdAt));
 
                                 processedCount[0]++;
                                 if (processedCount[0] == totalChildren) {
-                                    reportAdapter.notifyDataSetChanged();
-                                    if (swipeRefreshLayout != null) swipeRefreshLayout.setRefreshing(false);
+                                    finishLoadingReports(loadedPosts);
                                 }
                             }
+
                             @Override
                             public void onCancelled(@NonNull DatabaseError error) {
+                                loadedPosts.add(new ReportPost("Mangingisda", category, desc, remarks, finalTime, null, createdAt));
                                 processedCount[0]++;
                                 if (processedCount[0] == totalChildren) {
-                                    reportAdapter.notifyDataSetChanged();
-                                    if (swipeRefreshLayout != null) swipeRefreshLayout.setRefreshing(false);
+                                    finishLoadingReports(loadedPosts);
                                 }
                             }
                         });
                     } else {
+                        loadedPosts.add(new ReportPost("Mangingisda", category, desc, remarks, finalTime, null, createdAt));
                         processedCount[0]++;
                         if (processedCount[0] == totalChildren) {
-                            reportAdapter.notifyDataSetChanged();
-                            if (swipeRefreshLayout != null) swipeRefreshLayout.setRefreshing(false);
+                            finishLoadingReports(loadedPosts);
                         }
                     }
                 }
@@ -327,6 +330,18 @@ public class ReportActivity extends AppCompatActivity {
                 if (swipeRefreshLayout != null) swipeRefreshLayout.setRefreshing(false);
             }
         });
+    }
+
+    private void finishLoadingReports(List<ReportPost> loadedPosts) {
+        // Pinakabagong ulat sa taas (descending ayon sa createdAt)
+        Collections.sort(loadedPosts, (a, b) -> Long.compare(b.createdAt, a.createdAt));
+        postList.clear();
+        postList.addAll(loadedPosts);
+        reportAdapter.notifyDataSetChanged();
+        if (!postList.isEmpty()) {
+            rvReportFeed.scrollToPosition(0);
+        }
+        if (swipeRefreshLayout != null) swipeRefreshLayout.setRefreshing(false);
     }
 
     private void submitReportToFirebase() {
@@ -439,18 +454,26 @@ public class ReportActivity extends AppCompatActivity {
 
     public static class ReportPost {
         public String name, category, description, additionalRemarks, timestamp, profileImageUrl;
+        public long createdAt;
+
         public ReportPost(String name, String category, String description, String additionalRemarks, String timestamp) {
-            this(name, category, description, additionalRemarks, timestamp, null);
+            this(name, category, description, additionalRemarks, timestamp, null, 0L);
         }
 
         public ReportPost(String name, String category, String description, String additionalRemarks, String timestamp,
                           String profileImageUrl) {
+            this(name, category, description, additionalRemarks, timestamp, profileImageUrl, 0L);
+        }
+
+        public ReportPost(String name, String category, String description, String additionalRemarks, String timestamp,
+                          String profileImageUrl, long createdAt) {
             this.name = name;
             this.category = category;
             this.description = description;
             this.additionalRemarks = additionalRemarks;
             this.timestamp = timestamp;
             this.profileImageUrl = profileImageUrl;
+            this.createdAt = createdAt;
         }
 
         public String getProfileImageUrl() { return profileImageUrl; }
