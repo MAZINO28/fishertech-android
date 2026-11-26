@@ -36,7 +36,8 @@ public class FishCatchActivity extends AppCompatActivity {
     private List<FishModel> fishList;
     private static final String TAG = "FishCatchDebug";
 
-    private final String secretKey = "sb_secret_eMtJB80qGyRT5O3_v-vMPw_dGqJH9kk";
+    // Ilagay ang SUPABASE_ANON_KEY sa local.properties at i-expose sa BuildConfig
+    private final String supabaseKey = BuildConfig.SUPABASE_ANON_KEY;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -68,8 +69,8 @@ public class FishCatchActivity extends AppCompatActivity {
                 URL url = new URL(supabaseListUrl);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("POST");
-                conn.setRequestProperty("apikey", secretKey);
-                conn.setRequestProperty("Authorization", "Bearer " + secretKey);
+                conn.setRequestProperty("apikey", supabaseKey);
+                conn.setRequestProperty("Authorization", "Bearer " + supabaseKey);
                 conn.setRequestProperty("Content-Type", "application/json");
                 conn.setDoOutput(true);
 
@@ -145,7 +146,6 @@ public class FishCatchActivity extends AppCompatActivity {
         @NonNull
         @Override
         public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            // ✅ ITINAMA: Ginamit na ang item_fish_card sa halip na item_buoy_card
             View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_fish_card, parent, false);
             return new ViewHolder(view);
         }
