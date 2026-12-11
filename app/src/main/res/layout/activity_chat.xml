@@ -43,7 +43,7 @@
                 android:layout_height="match_parent"
                 android:paddingHorizontal="10dp"
                 android:paddingTop="10dp"
-                android:paddingBottom="100dp"
+                android:paddingBottom="150dp"
                 android:clipToPadding="false" />
 
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

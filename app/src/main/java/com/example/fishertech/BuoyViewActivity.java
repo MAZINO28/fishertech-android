@@ -36,8 +36,8 @@ public class BuoyViewActivity extends AppCompatActivity {
     private List<BuoyModel> buoyList;
     private static final String TAG = "BuoyViewDebug";
 
-    // Mas ligtas gamitin ang anon/publishable key sa Android app kaysa secret key
-    private final String supabaseApiKey = "sb_secret_eMtJB80qGyRT5O3_v-vMPw_dGqJH9kk";
+    // Kinukuha mula sa local.properties via BuildConfig (pareho sa FishCatchActivity)
+    private final String supabaseApiKey = BuildConfig.SUPABASE_ANON_KEY;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

@@ -25,13 +25,15 @@
             android:contentDescription="Back" />
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:layout_marginEnd="40dp"
             android:text="Mga Huli ng Isda"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="#1F4E79"
-            android:layout_marginStart="16dp"/>
+            android:textColor="#1F4E79" />
     </LinearLayout>
 
     <!-- ✅ ITO ANG KAILANGAN NA MAY ID NA rvFishList -->
