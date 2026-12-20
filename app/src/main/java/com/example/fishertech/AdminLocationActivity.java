@@ -288,8 +288,7 @@ public class AdminLocationActivity extends AppCompatActivity implements OnMapRea
 
                     if (lat != null && lng != null) {
                         LatLng pos = new LatLng(lat, lng);
-                        String buoyNum = buoyKey.replace("buoy_", "");
-                        String buoyTitle = "Boya " + buoyNum;
+                        String buoyTitle = "Boya";
 
                         String snippetText;
                         float markerHue;
@@ -299,7 +298,9 @@ public class AdminLocationActivity extends AppCompatActivity implements OnMapRea
                                     ? catchStatus : "🐟 May Isda na Na-detect!";
                             markerHue = BitmapDescriptorFactory.HUE_GREEN;
                             hasFishGlobalAlert = true;
-                            activeFishBuoys.add(buoyTitle);
+                            if (!activeFishBuoys.contains(buoyTitle)) {
+                                activeFishBuoys.add(buoyTitle);
+                            }
                         } else {
                             snippetText = "Aktibong Boya";
                             markerHue = BitmapDescriptorFactory.HUE_RED;

@@ -31,6 +31,19 @@
             android:textStyle="bold"
             android:textColor="#1E4D6B"/>
 
+        <TextView
+            android:id="@+id/tvForumDisclaimer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:background="#E8F1F8"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="8dp"
+            android:text="Paalala: Ang forum na ito ay para lamang sa mga balita, kalagayan ng dagat, at pagtutulungan ng mga mangingisda."
+            android:textColor="#475569"
+            android:textSize="12sp" />
+
         <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
             android:id="@+id/swipeRefreshLayout"
             android:layout_width="match_parent"

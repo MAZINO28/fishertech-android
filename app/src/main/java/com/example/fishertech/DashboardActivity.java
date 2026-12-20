@@ -468,27 +468,54 @@ public class DashboardActivity extends AppCompatActivity {
         mDatabaseSensors.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (snapshot.exists()) {
-                    try {
-                        Object heightVal = snapshot.child("taas_tubig").getValue();
-                        Object qualityVal = snapshot.child("kalidad_tubig").getValue();
-                        Object tempVal = snapshot.child("temperatura_tubig").getValue();
-
-                        String height = (heightVal != null) ? heightVal.toString() : "--";
-                        String quality = (qualityVal != null) ? qualityVal.toString() : "--";
-                        String temp = (tempVal != null) ? tempVal.toString() : "--";
-
-                        if (tvWaveHeight != null) tvWaveHeight.setText(height + " cm");
-                        if (tvWaterQuality != null) tvWaterQuality.setText(quality);
-                        if (tvWaterTemp != null) tvWaterTemp.setText(temp + "°C");
-                    } catch (Exception e) {
-                        Log.e("FirebaseError", "Error: " + e.getMessage());
-                    }
+                if (!snapshot.exists()) {
+                    resetWaterReadings();
+                    return;
                 }
+
+                Object heightVal = snapshot.child("taas_tubig").getValue();
+                Object qualityVal = snapshot.child("kalidad_tubig").getValue();
+                Object tempVal = snapshot.child("temperatura_tubig").getValue();
+                Double waterLevelCm = parseSensorValue(heightVal);
+                Double tempC = parseSensorValue(tempVal);
+
+                if (heightVal == null || qualityVal == null || tempVal == null
+                        || waterLevelCm == null || tempC == null
+                        || Double.isNaN(waterLevelCm) || Double.isInfinite(waterLevelCm)
+                        || waterLevelCm < 5.0
+                        || !(tempC > -50.0 && tempC < 60.0 && tempC != -127.0)) {
+                    resetWaterReadings();
+                    return;
+                }
+
+                if (tvWaveHeight != null) tvWaveHeight.setText(heightVal + " cm");
+                if (tvWaterQuality != null) tvWaterQuality.setText(qualityVal.toString());
+                if (tvWaterTemp != null) tvWaterTemp.setText(tempVal + "°C");
             }
             @Override
-            public void onCancelled(@NonNull DatabaseError error) {}
+            public void onCancelled(@NonNull DatabaseError error) {
+                Log.e("FirebaseError", "Sensor data listener cancelled: " + error.getMessage());
+                resetWaterReadings();
+            }
         });
+    }
+
+    private Double parseSensorValue(Object value) {
+        if (value instanceof Number) return ((Number) value).doubleValue();
+        if (value instanceof String) {
+            try {
+                return Double.parseDouble((String) value);
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    private void resetWaterReadings() {
+        if (tvWaveHeight != null) tvWaveHeight.setText("-- cm");
+        if (tvWaterQuality != null) tvWaterQuality.setText("N/A");
+        if (tvWaterTemp != null) tvWaterTemp.setText("--°C");
     }
 
     private void setupNavigation() {

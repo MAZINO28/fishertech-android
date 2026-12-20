@@ -111,7 +111,7 @@ public class BuoyViewActivity extends AppCompatActivity {
 
                         String publicUrl = "https://kwjlpljmxffittpkhbyz.supabase.co/storage/v1/object/public/" + bucketName + "/" + fileName;
 
-                        buoyList.add(new BuoyModel(publicUrl, "Boya 1", createdAt));
+                        buoyList.add(new BuoyModel(publicUrl, "Boya", createdAt));
                     }
 
                     runOnUiThread(() -> adapter.notifyDataSetChanged());
@@ -157,7 +157,7 @@ public class BuoyViewActivity extends AppCompatActivity {
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
             BuoyModel item = list.get(position);
 
-            holder.tvLocation.setText(item.location != null ? item.location : "Boya 1");
+            holder.tvLocation.setText(item.location != null ? item.location : "Boya");
 
             if (item.captured_at != null && item.captured_at > 0) {
                 SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy - hh:mm a", Locale.getDefault());

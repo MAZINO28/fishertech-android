@@ -88,7 +88,7 @@
                                     android:id="@+id/rbUserError"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:text="Kamalian ng Tagagamit" />
+                                    android:text="Maling Gamit sa App" />
 
                                 <RadioButton
                                     android:id="@+id/rbOther"
