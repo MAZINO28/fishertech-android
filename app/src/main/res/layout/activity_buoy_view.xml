@@ -3,13 +3,13 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8F9FA">
+    android:background="@color/app_bg">
 
     <RelativeLayout
         android:id="@+id/header"
         android:layout_width="match_parent"
         android:layout_height="60dp"
-        android:background="#FFFFFF"
+        android:background="@color/toolbar_bg"
         android:elevation="4dp"
         android:paddingHorizontal="16dp"
         app:layout_constraintTop_toTopOf="parent">
@@ -23,14 +23,14 @@
             android:clickable="true"
             android:focusable="true"
             android:src="@drawable/ic_back"
-            app:tint="#1E4D6B" />
+            app:tint="@color/text_accent" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
             android:text="Seguridad ng Boya"
-            android:textColor="#1E4D6B"
+            android:textColor="@color/text_accent"
             android:textSize="18sp"
             android:textStyle="bold" />
     </RelativeLayout>
@@ -47,7 +47,7 @@
         android:layout_width="match_parent"
         android:layout_height="60dp"
         android:layout_margin="16dp"
-        android:backgroundTint="#1E4D6B"
+        android:backgroundTint="@color/nav_selected"
         android:text="Refresh Images"
         app:layout_constraintBottom_toBottomOf="parent" />
 

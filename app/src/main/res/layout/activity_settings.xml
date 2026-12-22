@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F2F2F2"
+    android:background="@color/app_bg"
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
@@ -12,17 +12,17 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="60dp"
-        android:background="#FFFFFF"
+        android:background="@color/toolbar_bg"
         android:elevation="4dp"
         app:navigationIcon="@drawable/ic_back"
-        app:navigationIconTint="#1E4D6B">
+        app:navigationIconTint="@color/text_accent">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:text="Settings"
-            android:textColor="#1E4D6B"
+            android:textColor="@color/text_accent"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -45,7 +45,7 @@
                 android:layout_marginStart="5dp"
                 android:layout_marginBottom="10dp"
                 android:text="Mga Alerto at Abiso"
-                android:textColor="#1E4D6B"
+                android:textColor="@color/text_accent"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -54,7 +54,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="20dp"
                 app:cardCornerRadius="15dp"
-                app:cardElevation="2dp">
+                app:cardElevation="2dp" app:cardBackgroundColor="@color/surface_card">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -70,6 +70,13 @@
                         android:padding="10dp"
                         android:text="Babala sa Panahon" />
 
+                    <com.google.android.material.switchmaterial.SwitchMaterial
+                        android:id="@+id/switchDarkMode"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="10dp"
+                        android:text="Dark Mode / Light Mode" />
+
                 </LinearLayout>
 
             </androidx.cardview.widget.CardView>
@@ -81,7 +88,7 @@
                 android:layout_marginStart="5dp"
                 android:layout_marginBottom="10dp"
                 android:text="Account Security"
-                android:textColor="#1E4D6B"
+                android:textColor="@color/text_accent"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -90,7 +97,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="20dp"
                 app:cardCornerRadius="15dp"
-                app:cardElevation="2dp">
+                app:cardElevation="2dp" app:cardBackgroundColor="@color/surface_card">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -106,7 +113,7 @@
                         android:foreground="?attr/selectableItemBackground"
                         android:padding="15dp"
                         android:text="Palitan ang Password"
-                        android:textColor="#333333" />
+                        android:textColor="@color/text_primary" />
 
                 </LinearLayout>
 
@@ -119,7 +126,7 @@
                 android:layout_marginStart="5dp"
                 android:layout_marginBottom="10dp"
                 android:text="Help and Support"
-                android:textColor="#1E4D6B"
+                android:textColor="@color/text_accent"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -127,7 +134,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardCornerRadius="15dp"
-                app:cardElevation="2dp">
+                app:cardElevation="2dp" app:cardBackgroundColor="@color/surface_card">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -144,12 +151,12 @@
                         android:foreground="?attr/selectableItemBackground"
                         android:padding="15dp"
                         android:text="Help and Support"
-                        android:textColor="#333333" />
+                        android:textColor="@color/text_primary" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#EEEEEE" />
+                        android:background="@color/divider" />
 
                     <!-- PRIVACY -->
                     <TextView
@@ -161,12 +168,12 @@
                         android:foreground="?attr/selectableItemBackground"
                         android:padding="15dp"
                         android:text="Privacy Policy"
-                        android:textColor="#333333" />
+                        android:textColor="@color/text_primary" />
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#EEEEEE" />
+                        android:background="@color/divider" />
 
                     <!-- ABOUT -->
                     <TextView
@@ -178,7 +185,7 @@
                         android:foreground="?attr/selectableItemBackground"
                         android:padding="15dp"
                         android:text="About"
-                        android:textColor="#333333" />
+                        android:textColor="@color/text_primary" />
 
                 </LinearLayout>
 
@@ -191,7 +198,7 @@
                 android:layout_gravity="center"
                 android:layout_marginTop="30dp"
                 android:text="FisherTech v1.0.0"
-                android:textColor="#888888"
+                android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
         </LinearLayout>

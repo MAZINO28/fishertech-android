@@ -13,7 +13,6 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.app.AppCompatDelegate;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -35,7 +34,7 @@ public class LoginActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+        AppTheme.applySavedTheme(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
@@ -81,6 +80,9 @@ public class LoginActivity extends AppCompatActivity {
                 .addOnCompleteListener(task -> {
                     loginBtn.setEnabled(true);
                     if (task.isSuccessful()) {
+                        AppTheme.applySavedTheme(this);
+                        AppTheme.rememberCurrentUserMode(
+                                getSharedPreferences(AppTheme.PREFS_NAME, MODE_PRIVATE));
                         checkUserRole();
                     } else {
                         Toast.makeText(this, "Mali ang account details.", Toast.LENGTH_SHORT).show();

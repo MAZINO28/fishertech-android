@@ -2,7 +2,7 @@
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:orientation="vertical"
-    android:background="#F5F5F5"
+    android:background="@color/app_bg"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -27,7 +27,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="FISHERTECH"
-        android:textColor="#1E3A5F"
+        android:textColor="@color/text_accent"
         android:textSize="24sp"
         android:textStyle="bold"
         android:layout_gravity="center"

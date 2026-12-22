@@ -11,7 +11,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.app.AppCompatDelegate;
 import androidx.cardview.widget.CardView;
 import androidx.core.content.ContextCompat;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
@@ -65,7 +64,7 @@ public class DashboardAdminActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+        AppTheme.applySavedMode(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_dashboard_admin);
 
@@ -468,35 +467,19 @@ public class DashboardAdminActivity extends AppCompatActivity {
         mDatabaseSensors.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (!snapshot.exists()) {
-                    resetWaterReadings();
-                    return;
+                if (snapshot.exists()) {
+                    String height = snapshot.child("taas_tubig").exists() ? snapshot.child("taas_tubig").getValue().toString() : "--";
+                    Object qualityVal = snapshot.child("kalidad_tubig").getValue();
+                    String quality = qualityVal != null ? qualityVal.toString() : "";
+                    if (quality.trim().isEmpty()) quality = "N/A";
+                    String temp = snapshot.child("temperatura_tubig").exists() ? snapshot.child("temperatura_tubig").getValue().toString() : "--";
+
+                    if (tvWaveHeight != null) tvWaveHeight.setText(height + " cm");
+                    if (tvWaterQuality != null) tvWaterQuality.setText(quality);
+                    if (tvWaterTemp != null) tvWaterTemp.setText(temp + "°C");
                 }
-
-                Object heightVal = snapshot.child("taas_tubig").getValue();
-                Object qualityVal = snapshot.child("kalidad_tubig").getValue();
-                Object tempVal = snapshot.child("temperatura_tubig").getValue();
-                Double waterLevelCm = parseSensorValue(heightVal);
-                Double tempC = parseSensorValue(tempVal);
-
-                if (heightVal == null || qualityVal == null || tempVal == null
-                        || waterLevelCm == null || tempC == null
-                        || Double.isNaN(waterLevelCm) || Double.isInfinite(waterLevelCm)
-                        || waterLevelCm < 5.0
-                        || !(tempC > -50.0 && tempC < 60.0 && tempC != -127.0)) {
-                    resetWaterReadings();
-                    return;
-                }
-
-                if (tvWaveHeight != null) tvWaveHeight.setText(heightVal + " cm");
-                if (tvWaterQuality != null) tvWaterQuality.setText(qualityVal.toString());
-                if (tvWaterTemp != null) tvWaterTemp.setText(tempVal + "°C");
             }
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                Log.e("FirebaseError", "Sensor data listener cancelled: " + error.getMessage());
-                resetWaterReadings();
-            }
+            @Override public void onCancelled(@NonNull DatabaseError error) {}
         });
 
         mRefUsers.addValueEventListener(new ValueEventListener() {
@@ -529,24 +512,6 @@ public class DashboardAdminActivity extends AppCompatActivity {
         });
     }
 
-    private Double parseSensorValue(Object value) {
-        if (value instanceof Number) return ((Number) value).doubleValue();
-        if (value instanceof String) {
-            try {
-                return Double.parseDouble((String) value);
-            } catch (NumberFormatException e) {
-                return null;
-            }
-        }
-        return null;
-    }
-
-    private void resetWaterReadings() {
-        if (tvWaveHeight != null) tvWaveHeight.setText("-- cm");
-        if (tvWaterQuality != null) tvWaterQuality.setText("N/A");
-        if (tvWaterTemp != null) tvWaterTemp.setText("--°C");
-    }
-
     private void updateActivityLog() {
         if (layoutActivityLog != null) {
             mRefReports.orderByChild("created_at").limitToLast(1).addListenerForSingleValueEvent(new ValueEventListener() {
@@ -569,7 +534,8 @@ public class DashboardAdminActivity extends AppCompatActivity {
                         logEntry.setText("Walang natanggap na bagong ulat o aktibidad sa kasalukuyan.");
                     }
 
-                    logEntry.setTextColor(ContextCompat.getColor(DashboardAdminActivity.this, android.R.color.black));
+                    logEntry.setTextColor(ContextCompat.getColor(
+                            DashboardAdminActivity.this, R.color.text_primary));
                     logEntry.setPadding(20, 20, 20, 20);
                     logEntry.setTextSize(13);
                     layoutActivityLog.addView(logEntry);
@@ -601,6 +567,12 @@ public class DashboardAdminActivity extends AppCompatActivity {
             cardReports.setOnClickListener(v -> {
                 Intent intent = new Intent(DashboardAdminActivity.this, AdminReportsActivity.class);
                 startActivity(intent);
+            });
+        }
+        if (cardRecentAnnouncement != null) {
+            cardRecentAnnouncement.setOnClickListener(v -> {
+                startActivity(new Intent(DashboardAdminActivity.this, AdminReportsActivity.class));
+                overridePendingTransition(0, 0);
             });
         }
         if (cardBuoyPhoto != null) {

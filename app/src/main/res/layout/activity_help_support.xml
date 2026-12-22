@@ -4,13 +4,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F8FAFF">
+    android:background="@color/app_bg">
 
     <!-- Top Header na may Back Button at Centered Title -->
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="60dp"
-        android:background="#FFFFFF"
+        android:background="@color/toolbar_bg"
         android:elevation="2dp"
         android:paddingHorizontal="12dp">
 
@@ -31,7 +31,7 @@
             android:text="Help and Support"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="#1F4E79" />
+            android:textColor="@color/text_accent" />
     </RelativeLayout>
 
     <ScrollView
@@ -56,7 +56,7 @@
                 android:text="Paano Gamitin ang App (Quick Guide)"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                android:textColor="#1F4E79"
+                android:textColor="@color/text_accent"
                 android:layout_marginBottom="8dp"
                 android:layout_marginStart="4dp" />
 
@@ -66,7 +66,7 @@
                 android:layout_marginBottom="18dp"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="1dp"
-                app:cardBackgroundColor="#FFFFFF">
+                app:cardBackgroundColor="@color/surface_card">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -79,7 +79,7 @@
                         android:layout_height="wrap_content"
                         android:text="• Live Weather at Sensor Data: Tingnan ang real-time na lagay ng panahon sa Bacoor Bay pati na rin ang taas ng tubig, kalidad ng tubig, at temperatura ng tubig sa dashboard."
                         android:textSize="13.5sp"
-                        android:textColor="#333333"
+                        android:textColor="@color/text_primary"
                         android:lineSpacingExtra="3dp"
                         android:layout_marginBottom="10dp" />
 
@@ -88,7 +88,7 @@
                         android:layout_height="wrap_content"
                         android:text="• Larawan mula sa Boya at Mga Huli ng Isda: Pindutin ang kaukulang cards sa dashboard upang makita ang mga kuha mula sa boya at mga naitalang huli ng isda."
                         android:textSize="13.5sp"
-                        android:textColor="#333333"
+                        android:textColor="@color/text_primary"
                         android:lineSpacingExtra="3dp"
                         android:layout_marginBottom="10dp" />
 
@@ -97,7 +97,7 @@
                         android:layout_height="wrap_content"
                         android:text="• Ulat, Talakayan, at Abiso: Gamitin ang Ulat para magpadala ng obserbasyon sa dagat, Talakayan para makipag-ugnayan sa komunidad o admin, at Abiso para sa mahahalagang babala."
                         android:textSize="13.5sp"
-                        android:textColor="#333333"
+                        android:textColor="@color/text_primary"
                         android:lineSpacingExtra="3dp" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
@@ -109,7 +109,7 @@
                 android:text="Mga Karaniwang Tanong (FAQ)"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                android:textColor="#1F4E79"
+                android:textColor="@color/text_accent"
                 android:layout_marginBottom="8dp"
                 android:layout_marginStart="4dp" />
 
@@ -119,7 +119,7 @@
                 android:layout_marginBottom="18dp"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="1dp"
-                app:cardBackgroundColor="#FFFFFF">
+                app:cardBackgroundColor="@color/surface_card">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -133,14 +133,14 @@
                         android:text="Bakit hindi nag-a-update ang sensor o weather data?"
                         android:textSize="14sp"
                         android:textStyle="bold"
-                        android:textColor="#1F2937" />
+                        android:textColor="@color/text_primary" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="I-check ang iyong internet o mobile data connection at subukang i-swipe pababa ang dashboard upang mag-refresh."
                         android:textSize="13.5sp"
-                        android:textColor="#4B5563"
+                        android:textColor="@color/text_secondary"
                         android:lineSpacingExtra="3dp"
                         android:layout_marginTop="3dp"
                         android:layout_marginBottom="12dp" />
@@ -148,7 +148,7 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="#E5E7EB"
+                        android:background="@color/card_stroke"
                         android:layout_marginBottom="12dp" />
 
                     <TextView
@@ -157,14 +157,14 @@
                         android:text="Paano kung may error sa login o hindi makita ang bagong larawan?"
                         android:textSize="14sp"
                         android:textStyle="bold"
-                        android:textColor="#1F2937" />
+                        android:textColor="@color/text_primary" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Pindutin ang Refresh Images sa gallery, i-verify ang iyong email at password (walang sobrang space), o i-check ang network/session kung patuloy ang error."
                         android:textSize="13.5sp"
-                        android:textColor="#4B5563"
+                        android:textColor="@color/text_secondary"
                         android:lineSpacingExtra="3dp"
                         android:layout_marginTop="3dp" />
                 </LinearLayout>
@@ -177,7 +177,7 @@
                 android:text="Contact / Emergency Assistance"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                android:textColor="#1F4E79"
+                android:textColor="@color/text_accent"
                 android:layout_marginBottom="8dp"
                 android:layout_marginStart="4dp" />
 
@@ -186,7 +186,7 @@
                 android:layout_height="wrap_content"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="1dp"
-                app:cardBackgroundColor="#FFFFFF">
+                app:cardBackgroundColor="@color/surface_card">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -199,7 +199,7 @@
                         android:layout_height="wrap_content"
                         android:text="Para sa teknikal na tulong sa account o app, makipag-ugnayan sa FisherTech Support. Kung may emergency sa dagat o masamang panahon, agad na tumawag sa kaukulang lokal na emergency o coastal hotline."
                         android:textSize="13.5sp"
-                        android:textColor="#333333"
+                        android:textColor="@color/text_primary"
                         android:lineSpacingExtra="3dp"
                         android:layout_marginBottom="12dp" />
 
@@ -210,7 +210,7 @@
                         android:text="Support Email: johnbernard.manantan@cvsu.edu.ph"
                         android:textSize="13.5sp"
                         android:textStyle="bold"
-                        android:textColor="#1F4E79"
+                        android:textColor="@color/text_accent"
                         android:layout_marginBottom="4dp" />
 
                     <TextView
@@ -237,7 +237,7 @@
                             android:layout_marginEnd="4dp"
                             android:text="Email"
                             android:textSize="12sp"
-                            android:backgroundTint="#1F4E79"
+                            android:backgroundTint="@color/nav_selected"
                             app:cornerRadius="10dp" />
 
                         <com.google.android.material.button.MaterialButton
@@ -248,7 +248,7 @@
                             android:layout_marginHorizontal="4dp"
                             android:text="Copy"
                             android:textSize="12sp"
-                            android:backgroundTint="#4B5563"
+                            android:backgroundTint="@color/text_secondary"
                             app:cornerRadius="10dp" />
 
                         <com.google.android.material.button.MaterialButton

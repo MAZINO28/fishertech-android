@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="8dp"
     app:cardCornerRadius="8dp"
-    app:cardElevation="2dp">
+    app:cardElevation="2dp" app:cardBackgroundColor="@color/surface_card">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -33,14 +33,14 @@
                 android:layout_weight="1"
                 android:text="Pangalan ng User"
                 android:textStyle="bold"
-                android:textColor="#1E4D6B" />
+                android:textColor="@color/text_accent" />
 
             <TextView
                 android:id="@+id/tvTimestamp"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="11sp"
-                android:textColor="#888888" />
+                android:textColor="@color/text_secondary" />
         </LinearLayout>
 
         <TextView
@@ -48,7 +48,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:textColor="#333333"
+            android:textColor="@color/text_primary"
             android:textSize="15sp" />
 
         <!-- Delete Button para sa Admin -->

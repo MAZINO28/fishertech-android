@@ -7,7 +7,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.app.AppCompatDelegate;
 import androidx.appcompat.widget.Toolbar;
 
 import com.google.android.material.switchmaterial.SwitchMaterial;
@@ -18,7 +17,7 @@ public class SettingsActivity extends AppCompatActivity {
     public static final String KEY_WEATHER_ALERTS = "weather_alerts_enabled";
 
     Toolbar toolbar;
-    SwitchMaterial switchWeather;
+    SwitchMaterial switchWeather, switchDarkMode;
 
     TextView btnChangePassword;
     TextView btnHelp;
@@ -29,8 +28,7 @@ public class SettingsActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
-
+        AppTheme.applySavedTheme(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
 
@@ -47,6 +45,7 @@ public class SettingsActivity extends AppCompatActivity {
 
         // INITIALIZE VIEWS
         switchWeather = findViewById(R.id.switchWeather);
+        switchDarkMode = findViewById(R.id.switchDarkMode);
         btnChangePassword = findViewById(R.id.btnChangePassword);
         btnHelp = findViewById(R.id.btnHelp);
         btnPrivacy = findViewById(R.id.btnPrivacy);
@@ -61,6 +60,12 @@ public class SettingsActivity extends AppCompatActivity {
             prefs.edit().putBoolean(KEY_WEATHER_ALERTS, isChecked).apply();
             String status = isChecked ? "ON" : "OFF";
             Toast.makeText(this, "Babala sa Panahon: " + status, Toast.LENGTH_SHORT).show();
+        });
+
+        switchDarkMode.setChecked(AppTheme.isDarkModeEnabled(prefs));
+        switchDarkMode.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            AppTheme.saveDarkMode(prefs, isChecked);
+            AppTheme.setDarkMode(isChecked);
         });
 
         // CHANGE PASSWORD

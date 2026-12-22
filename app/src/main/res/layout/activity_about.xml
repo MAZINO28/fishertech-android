@@ -4,13 +4,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F8FAFF">
+    android:background="@color/app_bg">
 
     <!-- Top Header na may Back Button at Centered Title -->
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="60dp"
-        android:background="#FFFFFF"
+        android:background="@color/toolbar_bg"
         android:elevation="2dp"
         android:paddingHorizontal="12dp">
 
@@ -31,7 +31,7 @@
             android:text="About"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="#1F4E79" />
+            android:textColor="@color/text_accent" />
     </RelativeLayout>
 
     <ScrollView
@@ -56,7 +56,7 @@
                 android:layout_marginBottom="18dp"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="1dp"
-                app:cardBackgroundColor="#FFFFFF">
+                app:cardBackgroundColor="@color/surface_card">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -82,7 +82,7 @@
                         android:text="FISHERTECH"
                         android:textSize="22sp"
                         android:textStyle="bold"
-                        android:textColor="#1F4E79" />
+                        android:textColor="@color/text_accent" />
 
                     <TextView
                         android:id="@+id/tvAppVersion"
@@ -90,7 +90,7 @@
                         android:layout_height="wrap_content"
                         android:text="FisherTech v1.0.0"
                         android:textSize="13sp"
-                        android:textColor="#6B7280"
+                        android:textColor="@color/text_secondary"
                         android:layout_marginTop="4dp" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
@@ -102,7 +102,7 @@
                 android:text="Tungkol sa Proyekto / Layunin"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                android:textColor="#1F4E79"
+                android:textColor="@color/text_accent"
                 android:layout_marginBottom="8dp"
                 android:layout_marginStart="4dp" />
 
@@ -112,7 +112,7 @@
                 android:layout_marginBottom="18dp"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="1dp"
-                app:cardBackgroundColor="#FFFFFF">
+                app:cardBackgroundColor="@color/surface_card">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -125,7 +125,7 @@
                         android:layout_height="wrap_content"
                         android:text="Ang FisherTech ay isang sistema na tumutulong sa pagsubaybay ng kalagayan ng panahon at dagat, mga boya, mga huli ng isda, at mga ulat ng komunidad para sa mas ligtas, mas maagap, at mas organisadong pangingisda."
                         android:textSize="13.5sp"
-                        android:textColor="#333333"
+                        android:textColor="@color/text_primary"
                         android:lineSpacingExtra="4dp" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
@@ -137,7 +137,7 @@
                 android:text="Credits / Developer Info"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                android:textColor="#1F4E79"
+                android:textColor="@color/text_accent"
                 android:layout_marginBottom="8dp"
                 android:layout_marginStart="4dp" />
 
@@ -146,7 +146,7 @@
                 android:layout_height="wrap_content"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="1dp"
-                app:cardBackgroundColor="#FFFFFF">
+                app:cardBackgroundColor="@color/surface_card">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -160,7 +160,7 @@
                         android:text="Binuo ng FisherTech Development Team"
                         android:textSize="14sp"
                         android:textStyle="bold"
-                        android:textColor="#1F2937"
+                        android:textColor="@color/text_primary"
                         android:layout_marginBottom="6dp" />
 
                     <TextView
@@ -168,7 +168,7 @@
                         android:layout_height="wrap_content"
                         android:text="Maraming salamat sa ating mga mangingisda, partner communities, at mga tumulong upang maisakatuparan ang proyektong ito para sa kaligtasan at kabuhayan sa karagatan."
                         android:textSize="13.5sp"
-                        android:textColor="#4B5563"
+                        android:textColor="@color/text_secondary"
                         android:lineSpacingExtra="3dp" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>

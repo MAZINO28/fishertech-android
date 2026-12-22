@@ -17,8 +17,8 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.app.AppCompatDelegate;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
@@ -66,7 +66,7 @@ public class ChatActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+        AppTheme.applySavedMode(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_chat);
 
@@ -480,8 +480,10 @@ public class ChatActivity extends AppCompatActivity {
                 holder.chatBubble.setBackgroundResource(R.drawable.chat_bubble_left);
                 holder.tvUserName.setVisibility(View.VISIBLE);
                 holder.tvUserName.setText(post.getName());
-                holder.tvPostContent.setTextColor(Color.parseColor("#333333"));
-                holder.tvTimestamp.setTextColor(Color.parseColor("#777777"));
+                holder.tvPostContent.setTextColor(
+                        ContextCompat.getColor(holder.itemView.getContext(), R.color.text_primary));
+                holder.tvTimestamp.setTextColor(
+                        ContextCompat.getColor(holder.itemView.getContext(), R.color.text_secondary));
             }
 
             if (isMe) {

@@ -10,7 +10,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.app.AppCompatDelegate;
 
 public class AdminChangePasswordActivity
         extends AppCompatActivity {
@@ -34,9 +33,7 @@ public class AdminChangePasswordActivity
     @Override
     protected void onCreate(Bundle savedInstanceState) {
 
-        AppCompatDelegate.setDefaultNightMode(
-                AppCompatDelegate.MODE_NIGHT_NO
-        );
+        AppTheme.applySavedMode(this);
 
         super.onCreate(savedInstanceState);
 

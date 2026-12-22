@@ -172,6 +172,8 @@ public class BuoyViewActivity extends AppCompatActivity {
                     .placeholder(android.R.drawable.ic_menu_gallery)
                     .error(android.R.drawable.stat_notify_error)
                     .into(holder.ivBuoyCapture);
+            holder.ivBuoyCapture.setOnClickListener(
+                    view -> ImageZoomDialog.show(activity, item.image_url));
         }
 
         @Override public int getItemCount() { return list.size(); }

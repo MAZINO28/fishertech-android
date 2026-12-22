@@ -5,12 +5,13 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF">
+    android:background="@color/app_bg">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
+        android:background="@color/surface_card"
         android:padding="30dp"
         android:gravity="center"
         app:layout_constraintTop_toTopOf="parent"
@@ -34,7 +35,7 @@
             android:text="Mag-Login"
             android:textSize="26sp"
             android:textStyle="bold"
-            android:textColor="#000000"
+            android:textColor="@color/text_primary"
             android:layout_gravity="center"
             android:layout_marginBottom="25dp"/>
 
@@ -47,8 +48,10 @@
             android:hint="Email Address"
             android:padding="12dp"
             android:layout_marginBottom="15dp"
-            android:background="@android:drawable/edit_text"
-            android:inputType="textEmailAddress"/>
+            android:background="@drawable/input_bg"
+            android:inputType="textEmailAddress"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_secondary"/>
 
         <!-- PASSWORD LAYOUT -->
 
@@ -65,7 +68,9 @@
                 android:inputType="textPassword"
                 android:padding="12dp"
                 android:paddingEnd="50dp"
-                android:background="@android:drawable/edit_text"/>
+                android:background="@drawable/input_bg"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_secondary"/>
 
             <ImageView
                 android:id="@+id/togglePassword"
@@ -84,7 +89,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Nakalimutan ang Password?"
-            android:textColor="#2F5F8F"
+            android:textColor="@color/text_accent"
             android:textStyle="bold"
             android:layout_gravity="end"
             android:layout_marginBottom="20dp"
@@ -111,7 +116,7 @@
             android:text="Gumawa ng Account"
             android:layout_gravity="center"
             android:layout_marginTop="15dp"
-            android:textColor="#888888"
+            android:textColor="@color/text_secondary"
             android:padding="10dp"
             android:clickable="true"
             android:focusable="true"/>

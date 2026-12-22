@@ -15,7 +15,6 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.app.AppCompatDelegate;
 import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -53,7 +52,7 @@ public class LocationActivity extends AppCompatActivity implements OnMapReadyCal
     private TextView tvLatitude, tvLongitude, tvAlertBanner, tvSpotsCount;
     private LinearLayout alertBannerLayout, actionButtonsLayout;
     private View btnNotification;
-    private Button btnSaveSpotAction;
+    private Button btnSaveSpotAction, btnLocationHistory;
     private RecyclerView rvSavedSpots;
     private SwipeRefreshLayout swipeRefreshLayout;
 
@@ -79,7 +78,7 @@ public class LocationActivity extends AppCompatActivity implements OnMapReadyCal
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+        AppTheme.applySavedMode(this);
         super.onCreate(savedInstanceState);
 
         try {
@@ -105,6 +104,7 @@ public class LocationActivity extends AppCompatActivity implements OnMapReadyCal
             rvSavedSpots = findViewById(R.id.rvSavedSpots);
             actionButtonsLayout = findViewById(R.id.actionButtonsLayout);
             btnSaveSpotAction = findViewById(R.id.btnSaveSpotAction);
+            btnLocationHistory = findViewById(R.id.btnLocationHistory);
             swipeRefreshLayout = findViewById(R.id.swipeRefreshLayout);
             btnNotification = findViewById(R.id.btnNotificationContainer);
 
@@ -122,6 +122,10 @@ public class LocationActivity extends AppCompatActivity implements OnMapReadyCal
 
             if (btnSaveSpotAction != null) {
                 btnSaveSpotAction.setOnClickListener(v -> checkLimitAndSave());
+            }
+
+            if (btnLocationHistory != null) {
+                btnLocationHistory.setOnClickListener(v -> showLocationHistoryDialog());
             }
 
             if (btnNotification != null) {
@@ -252,6 +256,31 @@ public class LocationActivity extends AppCompatActivity implements OnMapReadyCal
             Log.e(TAG, "Error in onMapReady: ", e);
             Toast.makeText(this, "May problema sa pag-load ng mapa.", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private void showLocationHistoryDialog() {
+        List<SavedSpot> spots = new ArrayList<>(savedSpotList);
+        LocationHistoryBottomSheet.show(this, spots, this::selectSavedSpot);
+    }
+
+    private void selectSavedSpot(SavedSpot spot) {
+        selectedLat = spot.latitude;
+        selectedLng = spot.longitude;
+        hasSelectedLocation = true;
+
+        if (tvLatitude != null) tvLatitude.setText(String.format("%.4f° N", selectedLat));
+        if (tvLongitude != null) tvLongitude.setText(String.format("%.4f° E", selectedLng));
+
+        if (mMap != null) {
+            LatLng position = new LatLng(selectedLat, selectedLng);
+            if (userSelectedMarker != null) userSelectedMarker.remove();
+            userSelectedMarker = mMap.addMarker(new MarkerOptions()
+                    .position(position)
+                    .title("Piniling Spot")
+                    .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE)));
+            mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(position, 15f));
+        }
+        if (actionButtonsLayout != null) actionButtonsLayout.setVisibility(View.VISIBLE);
     }
 
     private void listenToBuoysFromFirebase() {

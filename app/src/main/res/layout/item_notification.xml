@@ -7,7 +7,7 @@
     android:layout_marginHorizontal="10dp"
     android:layout_marginVertical="5dp"
     app:cardCornerRadius="10dp"
-    app:cardElevation="2dp">
+    app:cardElevation="2dp" app:cardBackgroundColor="@color/surface_card">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -36,7 +36,7 @@
                 android:layout_height="wrap_content"
                 android:text="Weather Alert"
                 android:textStyle="bold"
-                android:textColor="#333333"
+                android:textColor="@color/text_primary"
                 android:textSize="16sp" />
 
             <TextView
@@ -44,7 +44,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="May inaasahang malakas na ulan mamayang hapon."
-                android:textColor="#666666"
+                android:textColor="@color/text_secondary"
                 android:textSize="14sp" />
 
             <TextView
@@ -54,7 +54,7 @@
                 android:text="2 mins ago"
                 android:layout_marginTop="5dp"
                 android:textSize="12sp"
-                android:textColor="#999999" />
+                android:textColor="@color/text_secondary" />
         </LinearLayout>
     </LinearLayout>
 </androidx.cardview.widget.CardView>

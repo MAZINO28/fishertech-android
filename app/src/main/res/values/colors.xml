@@ -2,7 +2,16 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="nav_selected">#1E4D6B</color>
-    <color name="nav_unselected">#888888</color>
+    <color name="app_bg">#F8F9FA</color>
+    <color name="surface_card">#FFFFFF</color>
+    <color name="toolbar_bg">#FFFFFF</color>
+    <color name="divider">#E5E5E5</color>
+    <color name="card_stroke">#E5E5E5</color>
+    <color name="text_primary">#1A1A1A</color>
+    <color name="text_secondary">#666666</color>
+    <color name="text_accent">#1E4B6E</color>
+    <color name="nav_selected">#154D6B</color>
+    <color name="nav_unselected">#666666</color>
+    <color name="nav_indicator">#DCEAF3</color>
     <color name="my_light_primary">#2196F3</color> <!-- Palitan mo ito ng hex code ng asul mo -->
 </resources>

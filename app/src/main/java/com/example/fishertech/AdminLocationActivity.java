@@ -15,7 +15,6 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.app.AppCompatDelegate;
 import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -52,7 +51,7 @@ public class AdminLocationActivity extends AppCompatActivity implements OnMapRea
     TextView tvLatitude, tvLongitude, tvAlertBanner, tvSpotsCount;
     LinearLayout alertBannerLayout, actionButtonsLayout;
     View btnNotification;
-    Button btnSaveSpotAction;
+    Button btnSaveSpotAction, btnLocationHistory;
     RecyclerView rvSavedSpots;
     private SwipeRefreshLayout swipeRefreshLayout;
 
@@ -78,7 +77,7 @@ public class AdminLocationActivity extends AppCompatActivity implements OnMapRea
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+        AppTheme.applySavedMode(this);
         super.onCreate(savedInstanceState);
 
         try {
@@ -104,6 +103,7 @@ public class AdminLocationActivity extends AppCompatActivity implements OnMapRea
             rvSavedSpots = findViewById(R.id.rvSavedSpots);
             actionButtonsLayout = findViewById(R.id.actionButtonsLayout);
             btnSaveSpotAction = findViewById(R.id.btnSaveSpotAction);
+            btnLocationHistory = findViewById(R.id.btnLocationHistory);
             swipeRefreshLayout = findViewById(R.id.swipeRefreshLayout);
 
             if (toolbar != null) {
@@ -133,6 +133,10 @@ public class AdminLocationActivity extends AppCompatActivity implements OnMapRea
 
             if (btnSaveSpotAction != null) {
                 btnSaveSpotAction.setOnClickListener(v -> checkLimitAndSave());
+            }
+
+            if (btnLocationHistory != null) {
+                btnLocationHistory.setOnClickListener(v -> showLocationHistoryDialog());
             }
 
             if (btnNotification != null) {
@@ -263,6 +267,31 @@ public class AdminLocationActivity extends AppCompatActivity implements OnMapRea
             Log.e(TAG, "Error in onMapReady: ", e);
             Toast.makeText(this, "May problema sa pag-load ng mapa.", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private void showLocationHistoryDialog() {
+        List<SavedSpot> spots = new ArrayList<>(savedSpotList);
+        LocationHistoryBottomSheet.show(this, spots, this::selectSavedSpot);
+    }
+
+    private void selectSavedSpot(SavedSpot spot) {
+        selectedLat = spot.latitude;
+        selectedLng = spot.longitude;
+        hasSelectedLocation = true;
+
+        if (tvLatitude != null) tvLatitude.setText(String.format("%.4f° N", selectedLat));
+        if (tvLongitude != null) tvLongitude.setText(String.format("%.4f° E", selectedLng));
+
+        if (mMap != null) {
+            LatLng position = new LatLng(selectedLat, selectedLng);
+            if (userSelectedMarker != null) userSelectedMarker.remove();
+            userSelectedMarker = mMap.addMarker(new MarkerOptions()
+                    .position(position)
+                    .title("Piniling Spot ng Admin")
+                    .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE)));
+            mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(position, 15f));
+        }
+        if (actionButtonsLayout != null) actionButtonsLayout.setVisibility(View.VISIBLE);
     }
 
     private void listenToBuoysFromFirebase() {

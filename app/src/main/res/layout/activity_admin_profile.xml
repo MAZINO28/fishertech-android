@@ -4,7 +4,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF">
+    android:background="@color/app_bg">
 
     <ScrollView
         android:layout_width="match_parent"
@@ -35,7 +35,7 @@
                     android:layout_height="wrap_content"
                     android:layout_centerInParent="true"
                     android:text="Profile"
-                    android:textColor="#1E4D6B"
+                    android:textColor="@color/text_accent"
                     android:textSize="22sp"
                     android:textStyle="bold" />
             </RelativeLayout>
@@ -44,7 +44,7 @@
                 android:layout_width="120dp"
                 android:layout_height="120dp"
                 android:layout_marginTop="10dp"
-                app:cardBackgroundColor="#F0F2F5"
+                app:cardBackgroundColor="@color/surface_card"
                 app:cardCornerRadius="60dp"
                 app:cardElevation="2dp">
 
@@ -62,7 +62,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:text="Loading..."
-                android:textColor="#000000"
+                android:textColor="@color/text_primary"
                 android:textSize="24sp"
                 android:textStyle="bold" />
 
@@ -71,7 +71,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:backgroundTint="#1E4D6B"
+                android:backgroundTint="@color/text_accent"
                 android:text="I-edit ang Profile"
                 android:textAllCaps="false"
                 app:cornerRadius="8dp" />
@@ -89,7 +89,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Pangalan"
-                    android:textColor="#888888"
+                    android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 
                 <TextView
@@ -98,14 +98,14 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="12dp"
                     android:text="--"
-                    android:textColor="#000000"
+                    android:textColor="@color/text_primary"
                     android:textSize="16sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Email Address"
-                    android:textColor="#888888"
+                    android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 
                 <TextView
@@ -114,14 +114,14 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="12dp"
                     android:text="--"
-                    android:textColor="#000000"
+                    android:textColor="@color/text_primary"
                     android:textSize="16sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Numero ng Telepono"
-                    android:textColor="#888888"
+                    android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 
                 <TextView
@@ -130,14 +130,14 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="12dp"
                     android:text="--"
-                    android:textColor="#000000"
+                    android:textColor="@color/text_primary"
                     android:textSize="16sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Lugar ng Pangingisda"
-                    android:textColor="#888888"
+                    android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 
                 <TextView
@@ -146,7 +146,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="12dp"
                     android:text="--"
-                    android:textColor="#000000"
+                    android:textColor="@color/text_primary"
                     android:textSize="16sp" />
 
             </LinearLayout>
@@ -170,7 +170,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Settings"
-                    android:textColor="#000000"
+                    android:textColor="@color/text_primary"
                     android:textSize="17sp"
                     android:textStyle="bold" />
 
@@ -179,7 +179,7 @@
                     android:layout_height="20dp"
                     android:rotation="180"
                     android:src="@drawable/ic_back"
-                    app:tint="#888888" />
+                    app:tint="@color/text_secondary" />
             </LinearLayout>
 
             <Button
@@ -188,7 +188,7 @@
                 android:layout_height="55dp"
                 android:layout_marginTop="25dp"
                 android:layout_marginBottom="20dp"
-                android:backgroundTint="#1E4D6B"
+                android:backgroundTint="@color/text_accent"
                 android:text="Mag-logout"
                 android:textStyle="bold"
                 app:cornerRadius="30dp" />

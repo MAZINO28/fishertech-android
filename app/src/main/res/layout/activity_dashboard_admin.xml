@@ -9,7 +9,7 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#F8FAFF">
+        android:background="@color/app_bg">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -20,7 +20,7 @@
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
-                android:background="#FFFFFF"
+                android:background="@color/toolbar_bg"
                 android:elevation="2dp">
 
                 <include layout="@layout/admin_custom_toolbar" />
@@ -51,7 +51,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginBottom="20dp"
                             app:cardCornerRadius="20dp"
-                            app:cardElevation="0dp">
+                            app:cardElevation="0dp" app:cardBackgroundColor="@color/surface_card">
 
                             <LinearLayout
                                 android:layout_width="match_parent"
@@ -116,7 +116,7 @@
                             android:layout_marginStart="4dp"
                             android:layout_marginBottom="10dp"
                             android:text="Pangkalahatang-ideya ng Sistema"
-                            android:textColor="#333333"
+                            android:textColor="@color/text_primary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
@@ -137,12 +137,12 @@
                                 android:focusable="true"
                                 android:foreground="?attr/selectableItemBackground"
                                 app:cardCornerRadius="16dp"
-                                app:cardElevation="1dp">
+                                app:cardElevation="1dp" app:cardBackgroundColor="@color/surface_card">
 
                                 <LinearLayout
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:background="#FFFFFF"
+                                    android:background="@color/surface_card"
                                     android:orientation="vertical"
                                     android:padding="12dp"
                                     android:gravity="center_horizontal">
@@ -166,7 +166,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="Active Buoys"
-                                        android:textColor="#888888"
+                                        android:textColor="@color/text_secondary"
                                         android:textSize="10sp" />
                                 </LinearLayout>
                             </androidx.cardview.widget.CardView>
@@ -181,12 +181,12 @@
                                 android:focusable="true"
                                 android:foreground="?attr/selectableItemBackground"
                                 app:cardCornerRadius="16dp"
-                                app:cardElevation="1dp">
+                                app:cardElevation="1dp" app:cardBackgroundColor="@color/surface_card">
 
                                 <LinearLayout
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:background="#FFFFFF"
+                                    android:background="@color/surface_card"
                                     android:orientation="vertical"
                                     android:padding="12dp"
                                     android:gravity="center_horizontal">
@@ -202,7 +202,7 @@
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="4dp"
                                         android:text="--"
-                                        android:textColor="#4A90E2"
+                                        android:textColor="@color/text_accent"
                                         android:textSize="22sp"
                                         android:textStyle="bold" />
 
@@ -210,7 +210,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="Users"
-                                        android:textColor="#888888"
+                                        android:textColor="@color/text_secondary"
                                         android:textSize="10sp" />
                                 </LinearLayout>
                             </androidx.cardview.widget.CardView>
@@ -225,12 +225,12 @@
                                 android:focusable="true"
                                 android:foreground="?attr/selectableItemBackground"
                                 app:cardCornerRadius="16dp"
-                                app:cardElevation="1dp">
+                                app:cardElevation="1dp" app:cardBackgroundColor="@color/surface_card">
 
                                 <LinearLayout
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:background="#FFFFFF"
+                                    android:background="@color/surface_card"
                                     android:orientation="vertical"
                                     android:padding="12dp"
                                     android:gravity="center_horizontal">
@@ -254,7 +254,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="Reports"
-                                        android:textColor="#888888"
+                                        android:textColor="@color/text_secondary"
                                         android:textSize="10sp" />
                                 </LinearLayout>
                             </androidx.cardview.widget.CardView>
@@ -266,7 +266,7 @@
                             android:layout_marginStart="4dp"
                             android:layout_marginBottom="12dp"
                             android:text="Kalagayan ng Dagat"
-                            android:textColor="#333333"
+                            android:textColor="@color/text_primary"
                             android:textStyle="bold" />
 
                         <GridLayout
@@ -281,7 +281,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_columnWeight="1"
                                 android:layout_margin="6dp"
-                                app:cardCornerRadius="16dp">
+                                app:cardCornerRadius="16dp" app:cardBackgroundColor="@color/surface_card">
 
                                 <LinearLayout
                                     android:layout_width="match_parent"
@@ -293,7 +293,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="Taas ng Tubig"
-                                        android:textColor="#888888"
+                                        android:textColor="@color/text_secondary"
                                         android:textSize="11sp" />
 
                                     <TextView
@@ -301,8 +301,8 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="4dp"
-                                        android:text="-- cm"
-                                        android:textColor="#4A90E2"
+                                        android:text="--"
+                                        android:textColor="@color/text_accent"
                                         android:textSize="18sp"
                                         android:textStyle="bold" />
                                 </LinearLayout>
@@ -313,7 +313,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_columnWeight="1"
                                 android:layout_margin="6dp"
-                                app:cardCornerRadius="16dp">
+                                app:cardCornerRadius="16dp" app:cardBackgroundColor="@color/surface_card">
 
                                 <LinearLayout
                                     android:layout_width="match_parent"
@@ -325,7 +325,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="Kalidad ng Tubig"
-                                        android:textColor="#888888"
+                                        android:textColor="@color/text_secondary"
                                         android:textSize="11sp" />
 
                                     <TextView
@@ -334,7 +334,7 @@
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="4dp"
                                         android:text="N/A"
-                                        android:textColor="#000000"
+                                        android:textColor="@color/text_primary"
                                         android:textSize="18sp"
                                         android:textStyle="bold" />
                                 </LinearLayout>
@@ -345,7 +345,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_columnWeight="1"
                                 android:layout_margin="6dp"
-                                app:cardCornerRadius="16dp">
+                                app:cardCornerRadius="16dp" app:cardBackgroundColor="@color/surface_card">
 
                                 <LinearLayout
                                     android:layout_width="match_parent"
@@ -361,9 +361,9 @@
                                         android:id="@+id/tvWaterTemp"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:text="--°C"
+                                        android:text="-127°C"
                                         android:textStyle="bold"
-                                        android:textColor="#4A90E2"
+                                        android:textColor="@color/text_accent"
                                         android:textSize="18sp"
                                         android:layout_marginTop="4dp"/>
                                 </LinearLayout>
@@ -379,7 +379,7 @@
                                 android:focusable="true"
                                 android:foreground="?attr/selectableItemBackground"
                                 app:cardCornerRadius="16dp"
-                                app:cardElevation="2dp">
+                                app:cardElevation="2dp" app:cardBackgroundColor="@color/surface_card">
 
                                 <LinearLayout
                                     android:layout_width="match_parent"
@@ -418,7 +418,7 @@
                             app:cardElevation="2dp"
                             android:clickable="true"
                             android:focusable="true"
-                            android:foreground="?attr/selectableItemBackground">
+                            android:foreground="?attr/selectableItemBackground" app:cardBackgroundColor="@color/surface_card">
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
@@ -450,7 +450,7 @@
                             android:layout_height="wrap_content"
                             android:text="Pinakabagong Ulat"
                             android:textStyle="bold"
-                            android:textColor="#333333"
+                            android:textColor="@color/text_primary"
                             android:layout_marginBottom="12dp"
                             android:layout_marginStart="4dp"/>
 
@@ -460,7 +460,7 @@
                             android:layout_height="wrap_content"
                             app:cardCornerRadius="16dp"
                             app:cardElevation="2dp"
-                            app:cardBackgroundColor="@android:color/white"
+                            app:cardBackgroundColor="@color/surface_card"
                             android:layout_marginHorizontal="4dp"
                             android:layout_marginBottom="20dp">
 
@@ -494,7 +494,7 @@
                                         android:text="Pangalan ng User"
                                         android:textSize="16sp"
                                         android:textStyle="bold"
-                                        android:textColor="#1F4E79"/>
+                                        android:textColor="@color/text_accent"/>
 
                                     <TextView
                                         android:id="@+id/tvAnnouncementTime"
@@ -502,7 +502,7 @@
                                         android:layout_height="wrap_content"
                                         android:text="6:11 PM"
                                         android:textSize="12sp"
-                                        android:textColor="#888888"
+                                        android:textColor="@color/text_secondary"
                                         android:layout_alignParentEnd="true"
                                         android:layout_centerVertical="true"/>
                                 </RelativeLayout>
@@ -513,7 +513,7 @@
                                     android:layout_height="wrap_content"
                                     android:text="Uri ng Suliranin"
                                     android:textSize="14sp"
-                                    android:textColor="#666666"
+                                    android:textColor="@color/text_secondary"
                                     android:layout_marginBottom="8dp"/>
 
                                 <TextView
@@ -522,7 +522,7 @@
                                     android:layout_height="wrap_content"
                                     android:text="Mensahe o ulat..."
                                     android:textSize="16sp"
-                                    android:textColor="#333333"
+                                    android:textColor="@color/text_primary"
                                     android:textStyle="bold"
                                     android:layout_marginBottom="4dp"/>
 
@@ -533,7 +533,7 @@
                                     android:text="Karagdagang puna..."
                                     android:textSize="13sp"
                                     android:textStyle="italic"
-                                    android:textColor="#777777"
+                                    android:textColor="@color/text_secondary"
                                     android:visibility="gone"/>
 
                             </LinearLayout>
@@ -545,7 +545,7 @@
                             android:layout_marginStart="4dp"
                             android:layout_marginBottom="12dp"
                             android:text="Recent Activity Log"
-                            android:textColor="#333333"
+                            android:textColor="@color/text_primary"
                             android:textStyle="bold" />
 
                         <androidx.cardview.widget.CardView
@@ -553,13 +553,13 @@
                             android:layout_height="wrap_content"
                             app:cardCornerRadius="16dp"
                             app:cardElevation="1dp"
-                            android:layout_marginBottom="16dp">
+                            android:layout_marginBottom="16dp" app:cardBackgroundColor="@color/surface_card">
 
                             <LinearLayout
                                 android:id="@+id/layoutActivityLog"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:background="#FFFFFF"
+                                android:background="@color/surface_card"
                                 android:orientation="vertical"
                                 android:padding="8dp">
 
@@ -569,7 +569,7 @@
                                     android:gravity="center"
                                     android:padding="20dp"
                                     android:text="No recent activities recorded."
-                                    android:textColor="#888888"
+                                    android:textColor="@color/text_secondary"
                                     android:textSize="12sp" />
 
                             </LinearLayout>
@@ -594,7 +594,7 @@
             android:layout_marginBottom="16dp"
             app:cardCornerRadius="28dp"
             app:cardElevation="8dp"
-            app:cardBackgroundColor="#FFFFFF"
+            app:cardBackgroundColor="@color/surface_card"
             app:cardPreventCornerOverlap="false"
             app:cardUseCompatPadding="false">
 
@@ -607,7 +607,8 @@
                 app:labelVisibilityMode="labeled"
                 app:elevation="0dp"
                 app:itemIconTint="@color/nav_item_color"
-                app:itemTextColor="@color/nav_item_color"/>
+                app:itemTextColor="@color/nav_item_color"
+                app:itemActiveIndicatorStyle="@style/Widget.FisherTech.NavIndicator"/>
 
         </androidx.cardview.widget.CardView>
 

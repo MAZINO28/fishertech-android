@@ -1,9 +1,17 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Base.Theme.Fishertech" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Pwede mong gawing pareho sa light mode para consistent -->
+        <item name="android:windowBackground">@color/app_bg</item>
+        <item name="android:autofilledHighlight">@android:color/transparent</item>
         <item name="colorPrimary">@color/my_light_primary</item>
         <item name="colorOnPrimary">@color/white</item>
         <item name="colorPrimaryContainer">@color/my_light_primary</item>
         <item name="colorOnPrimaryContainer">@color/white</item>
+    </style>
+
+    <style name="Theme.Fishertech.Splash" parent="Theme.Fishertech">
+        <item name="android:windowBackground">@color/app_bg</item>
+        <item name="android:windowSplashScreenBackground">@color/app_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/logo</item>
     </style>
 </resources>

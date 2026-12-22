@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F2F2F2"
+    android:background="@color/app_bg"
     android:fitsSystemWindows="true">
 
     <LinearLayout
@@ -15,7 +15,7 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="60dp"
-            android:background="#FFFFFF"
+            android:background="@color/toolbar_bg"
             android:elevation="4dp">
             <include layout="@layout/custom_toolbar"/>
         </androidx.appcompat.widget.Toolbar>
@@ -29,19 +29,19 @@
             android:padding="15dp"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="#1E4D6B"/>
+            android:textColor="@color/text_accent"/>
 
         <TextView
             android:id="@+id/tvForumDisclaimer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="16dp"
-            android:background="#E8F1F8"
+            android:background="@color/surface_card"
             android:gravity="center"
             android:paddingHorizontal="14dp"
             android:paddingVertical="8dp"
             android:text="Paalala: Ang forum na ito ay para lamang sa mga balita, kalagayan ng dagat, at pagtutulungan ng mga mangingisda."
-            android:textColor="#475569"
+            android:textColor="@color/text_secondary"
             android:textSize="12sp" />
 
         <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -71,7 +71,7 @@
         android:layout_marginEnd="20dp"
         android:layout_marginBottom="105dp"
         android:src="@android:drawable/ic_input_add"
-        app:backgroundTint="#1E4D6B"
+        app:backgroundTint="@color/text_accent"
         app:tint="#FFFFFF"
         app:elevation="4dp" />
 
@@ -83,7 +83,7 @@
         android:layout_marginBottom="16dp"
         app:cardCornerRadius="28dp"
         app:cardElevation="8dp"
-        app:cardBackgroundColor="#FFFFFF"
+        app:cardBackgroundColor="@color/surface_card"
         app:cardPreventCornerOverlap="false"
         app:cardUseCompatPadding="false">
 
@@ -96,7 +96,8 @@
             app:labelVisibilityMode="labeled"
             app:elevation="0dp"
             app:itemIconTint="@color/nav_item_color"
-            app:itemTextColor="@color/nav_item_color"/>
+            app:itemTextColor="@color/nav_item_color"
+            app:itemActiveIndicatorStyle="@style/Widget.FisherTech.NavIndicator"/>
 
     </androidx.cardview.widget.CardView>
 

@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F5F5F5">
+    android:background="@color/app_bg">
 
     <!-- TOP BAR -->
 
@@ -15,7 +15,8 @@
         android:layout_height="60dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:padding="15dp">
+        android:padding="15dp"
+        android:background="@color/toolbar_bg">
 
         <ImageView
             android:id="@+id/btnBack"
@@ -29,7 +30,7 @@
             android:text="User Management"
             android:textStyle="bold"
             android:textSize="20sp"
-            android:textColor="#1E4D6B"
+            android:textColor="@color/text_accent"
             android:layout_marginStart="15dp"/>
     </LinearLayout>
 
@@ -43,7 +44,8 @@
         android:background="@drawable/edit_text_rounded"
         android:hint="Search users..."
         android:padding="15dp"
-        android:textColor="#000000"/>
+        android:textColor="@color/text_primary"
+        android:textColorHint="@color/text_secondary"/>
 
     <!-- RECYCLERVIEW -->
 

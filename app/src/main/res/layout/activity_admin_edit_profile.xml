@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF"
+    android:background="@color/app_bg"
     android:fitsSystemWindows="true">
 
     <LinearLayout
@@ -32,7 +32,7 @@
                 android:layout_height="wrap_content"
                 android:layout_centerInParent="true"
                 android:text="I-edit ang Profile"
-                android:textColor="#1E4D6B"
+                android:textColor="@color/text_accent"
                 android:textSize="20sp"
                 android:textStyle="bold" />
         </RelativeLayout>
@@ -43,7 +43,7 @@
             android:layout_width="120dp"
             android:layout_height="120dp"
             android:layout_gravity="center"
-            app:cardBackgroundColor="#F0F2F5"
+            app:cardBackgroundColor="@color/surface_card"
             app:cardCornerRadius="60dp"
             app:cardElevation="2dp">
 
@@ -61,7 +61,7 @@
             android:layout_height="40dp"
             android:layout_gravity="center"
             android:layout_marginTop="10dp"
-            android:backgroundTint="#1E4D6B"
+            android:backgroundTint="@color/text_accent"
             android:text="Palitan ang Larawan"
             android:textAllCaps="false"
             android:textSize="12sp"
@@ -75,7 +75,7 @@
             android:layout_marginStart="10dp"
             android:layout_marginTop="20dp"
             android:text="Pangalan"
-            android:textColor="#000000" />
+            android:textColor="@color/text_primary" />
 
         <EditText
             android:id="@+id/et_name"
@@ -85,7 +85,7 @@
             android:background="@drawable/edit_text_rounded"
             android:inputType="textPersonName"
             android:paddingStart="20dp"
-            android:textColor="#000000" />
+            android:textColor="@color/text_primary" />
 
         <!-- EMAIL -->
 
@@ -95,7 +95,7 @@
             android:layout_marginStart="10dp"
             android:layout_marginTop="15dp"
             android:text="Email Address"
-            android:textColor="#000000" />
+            android:textColor="@color/text_primary" />
 
         <EditText
             android:id="@+id/et_email"
@@ -107,7 +107,7 @@
             android:focusable="false"
             android:inputType="textEmailAddress"
             android:paddingStart="20dp"
-            android:textColor="#000000" />
+            android:textColor="@color/text_primary" />
 
         <!-- PHONE -->
 
@@ -117,7 +117,7 @@
             android:layout_marginStart="10dp"
             android:layout_marginTop="15dp"
             android:text="Numero ng Telepono"
-            android:textColor="#000000" />
+            android:textColor="@color/text_primary" />
 
         <EditText
             android:id="@+id/et_phone"
@@ -127,7 +127,7 @@
             android:background="@drawable/edit_text_rounded"
             android:inputType="phone"
             android:paddingStart="20dp"
-            android:textColor="#000000" />
+            android:textColor="@color/text_primary" />
 
         <!-- LOCATION -->
 
@@ -137,7 +137,7 @@
             android:layout_marginStart="10dp"
             android:layout_marginTop="15dp"
             android:text="Lugar ng Pangingisda"
-            android:textColor="#000000" />
+            android:textColor="@color/text_primary" />
 
         <EditText
             android:id="@+id/et_location"
@@ -147,7 +147,7 @@
             android:background="@drawable/edit_text_rounded"
             android:inputType="text"
             android:paddingStart="20dp"
-            android:textColor="#000000" />
+            android:textColor="@color/text_primary" />
 
         <!-- SAVE BUTTON -->
 
@@ -157,7 +157,7 @@
             android:layout_height="60dp"
             android:layout_marginTop="40dp"
             android:layout_marginBottom="20dp"
-            android:backgroundTint="#1E4D6B"
+            android:backgroundTint="@color/text_accent"
             android:text="I-save ang Pagbabago"
             android:textAllCaps="false"
             android:textSize="18sp"

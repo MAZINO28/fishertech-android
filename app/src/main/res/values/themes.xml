@@ -8,11 +8,22 @@
         <item name="colorOnPrimaryContainer">@color/white</item>
 
         <!-- Background ng buong app -->
-        <item name="android:windowBackground">@color/white</item>
+        <item name="android:windowBackground">@color/app_bg</item>
+        <item name="android:autofilledHighlight">@android:color/transparent</item>
 
         <!-- Para sa status bar sa itaas -->
         <item name="android:statusBarColor">@color/my_light_primary</item>
     </style>
 
     <style name="Theme.Fishertech" parent="Base.Theme.Fishertech" />
+
+    <style name="Theme.Fishertech.Splash" parent="Theme.Fishertech">
+        <item name="android:windowBackground">@color/app_bg</item>
+        <item name="android:windowSplashScreenBackground">@color/app_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/logo</item>
+    </style>
+
+    <style name="Widget.FisherTech.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/nav_indicator</item>
+    </style>
 </resources>

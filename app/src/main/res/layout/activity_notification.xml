@@ -6,16 +6,16 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:fitsSystemWindows="true"
-    android:background="#F2F2F2">
+    android:background="@color/app_bg">
 
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="60dp"
-        android:background="#FFFFFF"
+        android:background="@color/toolbar_bg"
         android:elevation="4dp"
         app:navigationIcon="@drawable/ic_back"
-        app:navigationIconTint="#1E4D6B">
+        app:navigationIconTint="@color/text_accent">
 
         <TextView
             android:layout_width="wrap_content"
@@ -23,7 +23,7 @@
             android:text="Abiso"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="#1E4D6B"
+            android:textColor="@color/text_accent"
             android:layout_gravity="center"/>
     </androidx.appcompat.widget.Toolbar>
 
