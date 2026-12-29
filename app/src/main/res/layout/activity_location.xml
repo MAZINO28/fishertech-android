@@ -53,6 +53,7 @@
             android:layout_weight="1">
 
             <androidx.core.widget.NestedScrollView
+                android:id="@+id/locationScrollView"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:fillViewport="true"
@@ -73,6 +74,7 @@
                         app:cardElevation="4dp" app:cardBackgroundColor="@color/surface_card">
 
                         <com.example.fishertech.MapTouchFrameLayout
+                            android:id="@+id/locationMapTouch"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent">
 

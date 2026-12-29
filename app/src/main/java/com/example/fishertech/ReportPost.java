@@ -1,12 +1,17 @@
 package com.example.fishertech;
 
 public class ReportPost {
-    String name;
-    String category;
-    String description;
-    String additionalRemarks;
-    String timestamp; // Idinagdag para sa oras
-    String profileImageUrl;
+    public String name;
+    public String category;
+    public String description;
+    public String additionalRemarks;
+    public String timestamp;
+    public String profileImageUrl;
+    public String imageUrl;
+
+    public ReportPost() {
+        // Required for Firebase Realtime Database deserialization.
+    }
 
     public ReportPost(String name, String category, String description, String additionalRemarks, String timestamp) {
         this(name, category, description, additionalRemarks, timestamp, null);
@@ -28,4 +33,6 @@ public class ReportPost {
     public String getAdditionalRemarks() { return additionalRemarks; }
     public String getTimestamp() { return timestamp; }
     public String getProfileImageUrl() { return profileImageUrl; }
+    public String getImageUrl() { return imageUrl; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
 }

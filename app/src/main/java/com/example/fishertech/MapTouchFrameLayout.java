@@ -14,6 +14,8 @@ import android.widget.FrameLayout;
  * na "huwag munang mag-intercept". Pag-angat ng daliri, ibabalik sa normal.
  */
 public class MapTouchFrameLayout extends FrameLayout {
+    private boolean mapGestureInProgress;
+
 
     public MapTouchFrameLayout(Context context) {
         super(context);
@@ -35,15 +37,21 @@ public class MapTouchFrameLayout extends FrameLayout {
                 case MotionEvent.ACTION_DOWN:
                 case MotionEvent.ACTION_POINTER_DOWN:
                 case MotionEvent.ACTION_MOVE:
+                    mapGestureInProgress = true;
                     // Hawak ang mapa: huwag payagang mag-scroll ang page / mag-refresh
                     parent.requestDisallowInterceptTouchEvent(true);
                     break;
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_CANCEL:
+                    mapGestureInProgress = false;
                     parent.requestDisallowInterceptTouchEvent(false);
                     break;
             }
         }
         return super.dispatchTouchEvent(ev);
+    }
+
+    public boolean isMapGestureInProgress() {
+        return mapGestureInProgress;
     }
 }

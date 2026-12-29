@@ -58,6 +58,16 @@
             android:textColor="@color/text_primary"
             android:textSize="15sp" />
 
+        <ImageView
+            android:id="@+id/ivReportAttachedImage"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:layout_marginTop="8dp"
+            android:background="@color/surface_card"
+            android:contentDescription="Attached report photo"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/tvAdditionalRemarks"
             android:layout_width="match_parent"

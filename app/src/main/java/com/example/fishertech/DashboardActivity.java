@@ -166,6 +166,11 @@ public class DashboardActivity extends AppCompatActivity {
         bottomNav = findViewById(R.id.bottomNav);
 
         swipeRefreshLayout = findViewById(R.id.swipeRefreshLayout);
+        View scrollView = findViewById(R.id.dashboardScrollView);
+        if (swipeRefreshLayout != null) {
+            swipeRefreshLayout.setOnChildScrollUpCallback((parent, child) ->
+                    scrollView != null && scrollView.canScrollVertically(-1));
+        }
     }
 
     // ================== UNREAD BADGE ==================

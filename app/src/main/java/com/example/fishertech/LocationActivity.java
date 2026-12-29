@@ -65,6 +65,8 @@ public class LocationActivity extends AppCompatActivity implements OnMapReadyCal
     private DatabaseReference notifRef;
     private ValueEventListener badgeListener;
     private BottomNavigationBadgeListener bottomNavigationBadgeListener;
+    private ValueEventListener savedSpotsListener;
+    private ValueEventListener buoyAlertsListener;
 
     private final List<SavedSpot> savedSpotList = new ArrayList<>();
     private SavedSpotAdapter savedSpotAdapter;
@@ -135,14 +137,16 @@ public class LocationActivity extends AppCompatActivity implements OnMapReadyCal
 
             if (swipeRefreshLayout != null) {
                 swipeRefreshLayout.setOnRefreshListener(() -> {
-                    loadSavedSpots();
-                    checkBuoyAlerts();
-                    swipeRefreshLayout.setRefreshing(false);
+                    refreshSavedSpots();
+                    refreshBuoyAlerts();
                 });
+                View locationScrollView = findViewById(R.id.locationScrollView);
+                MapTouchFrameLayout mapTouchFrame = findViewById(R.id.locationMapTouch);
+                swipeRefreshLayout.setOnChildScrollUpCallback((parent, child) ->
+                        (locationScrollView != null && locationScrollView.canScrollVertically(-1))
+                                || (mapTouchFrame != null && mapTouchFrame.isMapGestureInProgress()));
             }
 
-            loadSavedSpots();
-            checkBuoyAlerts();
             setupNavigation();
             bottomNavigationBadgeListener = new BottomNavigationBadgeListener(this, bottomNav);
         } catch (Exception e) {
@@ -159,6 +163,7 @@ public class LocationActivity extends AppCompatActivity implements OnMapReadyCal
         if (bottomNavigationBadgeListener != null) {
             bottomNavigationBadgeListener.start();
         }
+        startLocationDataListeners();
     }
 
     @Override
@@ -168,6 +173,80 @@ public class LocationActivity extends AppCompatActivity implements OnMapReadyCal
         if (bottomNavigationBadgeListener != null) {
             bottomNavigationBadgeListener.stop();
         }
+        stopLocationDataListeners();
+    }
+
+    private void startLocationDataListeners() {
+        if (mDatabase == null) return;
+        if (savedSpotsListener == null) {
+            savedSpotsListener = new ValueEventListener() {
+                @Override
+                public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    if (isFinishing() || isDestroyed()) return;
+                    updateSavedSpots(snapshot);
+                }
+
+                @Override
+                public void onCancelled(@NonNull DatabaseError error) {
+                    Log.e(TAG, "Failed to load saved spots: " + error.getMessage());
+                }
+            };
+            mDatabase.child("all_saved_spots").addValueEventListener(savedSpotsListener);
+        }
+        if (buoyAlertsListener == null) {
+            buoyAlertsListener = new ValueEventListener() {
+                @Override
+                public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    if (isFinishing() || isDestroyed()) return;
+                    updateBuoyAlerts(snapshot);
+                }
+
+                @Override
+                public void onCancelled(@NonNull DatabaseError error) {
+                    Log.e(TAG, "Failed to load buoy alerts: " + error.getMessage());
+                }
+            };
+            mDatabase.child("boya_images").addValueEventListener(buoyAlertsListener);
+        }
+    }
+
+    private void stopLocationDataListeners() {
+        if (mDatabase != null) {
+            if (savedSpotsListener != null) {
+                mDatabase.child("all_saved_spots").removeEventListener(savedSpotsListener);
+                savedSpotsListener = null;
+            }
+            if (buoyAlertsListener != null) {
+                mDatabase.child("boya_images").removeEventListener(buoyAlertsListener);
+                buoyAlertsListener = null;
+            }
+        }
+    }
+
+    private void refreshSavedSpots() {
+        if (mDatabase == null || swipeRefreshLayout == null) return;
+        mDatabase.child("all_saved_spots").get()
+                .addOnSuccessListener(this::updateSavedSpots)
+                .addOnFailureListener(error -> {
+                    Log.e(TAG, "Failed to refresh saved spots: " + error.getMessage());
+                    Toast.makeText(this, "Hindi ma-refresh ang saved spots.", Toast.LENGTH_SHORT).show();
+                    finishSwipeRefresh();
+                });
+    }
+
+    private void refreshBuoyAlerts() {
+        if (mDatabase == null || swipeRefreshLayout == null) return;
+        mDatabase.child("boya_images").get()
+                .addOnSuccessListener(this::updateBuoyAlerts)
+                .addOnFailureListener(error -> {
+                    Log.e(TAG, "Failed to refresh buoy alerts: " + error.getMessage());
+                    Toast.makeText(this, "Hindi ma-refresh ang buoy alerts.", Toast.LENGTH_SHORT).show();
+                    finishSwipeRefresh();
+                });
+    }
+
+    private void finishSwipeRefresh() {
+        if (swipeRefreshLayout != null) swipeRefreshLayout.setRefreshing(false);
     }
 
     private void startBadgeListener() {
@@ -230,7 +309,7 @@ public class LocationActivity extends AppCompatActivity implements OnMapReadyCal
             mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(bacoorBay, 14f));
 
             listenToBuoysFromFirebase();
-            loadSavedSpotsMarkers();
+            renderSavedSpotMarkers();
 
             mMap.setOnMapClickListener(latLng -> {
                 selectedLat = latLng.latitude;
@@ -259,8 +338,40 @@ public class LocationActivity extends AppCompatActivity implements OnMapReadyCal
     }
 
     private void showLocationHistoryDialog() {
-        List<SavedSpot> spots = new ArrayList<>(savedSpotList);
-        LocationHistoryBottomSheet.show(this, spots, this::selectSavedSpot);
+        mDatabase.child("spot_history").orderByChild("archived_at")
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        if (isFinishing() || isDestroyed()) return;
+                        List<SavedSpot> spots = new ArrayList<>();
+                        for (DataSnapshot data : snapshot.getChildren()) {
+                            String spotId = data.getKey();
+                            String name = data.child("name").getValue(String.class);
+                            String notes = data.child("notes").getValue(String.class);
+                            Double lat = data.child("latitude").getValue(Double.class);
+                            Double lng = data.child("longitude").getValue(Double.class);
+                            Long createdAt = data.child("created_at").getValue(Long.class);
+                            Long archivedAt = data.child("archived_at").getValue(Long.class);
+                            String assignedBuoy = data.child("assigned_buoy").getValue(String.class);
+
+                            if (name != null && lat != null && lng != null) {
+                                SavedSpot spot = new SavedSpot(spotId, name, notes, lat, lng,
+                                        createdAt, assignedBuoy);
+                                spot.archivedAt = archivedAt;
+                                spots.add(spot);
+                            }
+                        }
+                        LocationHistoryBottomSheet.show(
+                                LocationActivity.this, spots, LocationActivity.this::selectSavedSpot);
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        Toast.makeText(LocationActivity.this,
+                                "Hindi ma-load ang location history: " + error.getMessage(),
+                                Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
 
     private void selectSavedSpot(SavedSpot spot) {
@@ -367,41 +478,20 @@ public class LocationActivity extends AppCompatActivity implements OnMapReadyCal
         });
     }
 
-    private void loadSavedSpotsMarkers() {
-        if (mMap == null || mDatabase == null) return;
-
-        mDatabase.child("all_saved_spots").addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (mMap == null || isFinishing() || isDestroyed()) return;
-
-                for (Marker marker : savedSpotMarkers.values()) {
-                    if (marker != null) marker.remove();
-                }
-                savedSpotMarkers.clear();
-
-                for (DataSnapshot data : snapshot.getChildren()) {
-                    String spotId = data.getKey();
-                    String name = data.child("name").getValue(String.class);
-                    Double lat = data.child("latitude").getValue(Double.class);
-                    Double lng = data.child("longitude").getValue(Double.class);
-
-                    if (spotId != null && name != null && lat != null && lng != null) {
-                        LatLng pos = new LatLng(lat, lng);
-                        Marker marker = mMap.addMarker(new MarkerOptions()
-                                .position(pos)
-                                .title("Saved Spot: " + name)
-                                .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE)));
-                        if (marker != null) {
-                            savedSpotMarkers.put(spotId, marker);
-                        }
-                    }
-                }
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {}
-        });
+    private void renderSavedSpotMarkers() {
+        if (mMap == null) return;
+        for (Marker marker : savedSpotMarkers.values()) {
+            if (marker != null) marker.remove();
+        }
+        savedSpotMarkers.clear();
+        for (SavedSpot spot : savedSpotList) {
+            if (spot.spotId == null) continue;
+            Marker marker = mMap.addMarker(new MarkerOptions()
+                    .position(new LatLng(spot.latitude, spot.longitude))
+                    .title("Saved Spot: " + spot.name)
+                    .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE)));
+            if (marker != null) savedSpotMarkers.put(spot.spotId, marker);
+        }
     }
 
     private void checkLimitAndSave() {
@@ -474,14 +564,33 @@ public class LocationActivity extends AppCompatActivity implements OnMapReadyCal
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        Map<String, Object> updates = new HashMap<>();
                         for (DataSnapshot data : snapshot.getChildren()) {
                             String buoy = data.child("assigned_buoy").getValue(String.class);
                             if (buoy != null && buoy.equals(assignedBuoy)) {
-                                data.getRef().removeValue();
+                                String previousSpotId = data.getKey();
+                                String historyId = mDatabase.child("spot_history").push().getKey();
+                                if (previousSpotId != null && historyId != null) {
+                                    Map<String, Object> historyData = new HashMap<>();
+                                    historyData.put("name", data.child("name").getValue());
+                                    historyData.put("notes", data.child("notes").getValue());
+                                    historyData.put("latitude", data.child("latitude").getValue());
+                                    historyData.put("longitude", data.child("longitude").getValue());
+                                    historyData.put("assigned_buoy", data.child("assigned_buoy").getValue());
+                                    historyData.put("owner", data.child("owner").getValue());
+                                    historyData.put("created_at", data.child("created_at").getValue());
+                                    historyData.put("archived_at", System.currentTimeMillis());
+                                    updates.put("spot_history/" + historyId, historyData);
+                                    updates.put("all_saved_spots/" + previousSpotId, null);
+                                }
                             }
                         }
 
                         String spotId = mDatabase.child("all_saved_spots").push().getKey();
+                        if (spotId == null) {
+                            Toast.makeText(LocationActivity.this, "Hindi ma-save ang spot.", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
                         Map<String, Object> spotData = new HashMap<>();
                         spotData.put("name", spotName);
                         spotData.put("latitude", selectedLat);
@@ -490,85 +599,68 @@ public class LocationActivity extends AppCompatActivity implements OnMapReadyCal
                         spotData.put("notes", notes);
                         spotData.put("assigned_buoy", assignedBuoy);
                         spotData.put("owner", user.getUid());
+                        updates.put("all_saved_spots/" + spotId, spotData);
 
-                        if (spotId != null) {
-                            mDatabase.child("all_saved_spots").child(spotId).setValue(spotData)
-                                    .addOnSuccessListener(a -> {
-                                        Toast.makeText(LocationActivity.this, "Na-update ang spot para sa " + assignedBuoy, Toast.LENGTH_SHORT).show();
-                                        if (userSelectedMarker != null) {
-                                            userSelectedMarker.remove();
-                                            userSelectedMarker = null;
-                                        }
-                                        if (actionButtonsLayout != null) {
-                                            actionButtonsLayout.setVisibility(View.GONE);
-                                        }
-                                    })
-                                    .addOnFailureListener(e -> Toast.makeText(LocationActivity.this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show());
-                        }
+                        mDatabase.updateChildren(updates)
+                                .addOnSuccessListener(a -> {
+                                    Toast.makeText(LocationActivity.this, "Na-update ang spot para sa " + assignedBuoy, Toast.LENGTH_SHORT).show();
+                                    if (userSelectedMarker != null) {
+                                        userSelectedMarker.remove();
+                                        userSelectedMarker = null;
+                                    }
+                                    if (actionButtonsLayout != null) {
+                                        actionButtonsLayout.setVisibility(View.GONE);
+                                    }
+                                })
+                                .addOnFailureListener(e -> Toast.makeText(LocationActivity.this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show());
                     }
 
                     @Override
-                    public void onCancelled(@NonNull DatabaseError error) {}
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        Toast.makeText(LocationActivity.this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
                 });
     }
 
-    private void checkBuoyAlerts() {
-        mDatabase.child("boya_images").addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (isFinishing() || isDestroyed()) return;
-                boolean hasAlert = false;
-                String alertMessage = "";
-                for (DataSnapshot data : snapshot.getChildren()) {
-                    String status = data.child("status").getValue(String.class);
-                    String location = data.child("location").getValue(String.class);
-                    if ("suspicious".equals(status) || "stolen".equals(status)) {
-                        hasAlert = true;
-                        alertMessage = "⚠️ " + (location != null ? location : "Boya") + " ay may hindi awtorisadong galaw!";
-                        break;
-                    }
-                }
-                if (alertBannerLayout != null && hasAlert) {
-                    alertBannerLayout.setVisibility(View.VISIBLE);
-                    if (tvAlertBanner != null) tvAlertBanner.setText(alertMessage);
-                }
+    private void updateBuoyAlerts(@NonNull DataSnapshot snapshot) {
+        boolean hasAlert = false;
+        String alertMessage = "";
+        for (DataSnapshot data : snapshot.getChildren()) {
+            String status = data.child("status").getValue(String.class);
+            String location = data.child("location").getValue(String.class);
+            if ("suspicious".equals(status) || "stolen".equals(status)) {
+                hasAlert = true;
+                alertMessage = "⚠️ " + (location != null ? location : "Boya") + " ay may hindi awtorisadong galaw!";
+                break;
             }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {}
-        });
+        }
+        if (alertBannerLayout != null) {
+            alertBannerLayout.setVisibility(hasAlert ? View.VISIBLE : View.GONE);
+            if (hasAlert && tvAlertBanner != null) tvAlertBanner.setText(alertMessage);
+        }
     }
 
-    private void loadSavedSpots() {
-        mDatabase.child("all_saved_spots").addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (isFinishing() || isDestroyed()) return;
-                savedSpotList.clear();
-                for (DataSnapshot data : snapshot.getChildren()) {
-                    String spotId = data.getKey();
-                    String name = data.child("name").getValue(String.class);
-                    String notes = data.child("notes").getValue(String.class);
-                    Double lat = data.child("latitude").getValue(Double.class);
-                    Double lng = data.child("longitude").getValue(Double.class);
-                    Long createdAt = data.child("created_at").getValue(Long.class);
-                    String assignedBuoy = data.child("assigned_buoy").getValue(String.class);
+    private void updateSavedSpots(@NonNull DataSnapshot snapshot) {
+        savedSpotList.clear();
+        for (DataSnapshot data : snapshot.getChildren()) {
+            String spotId = data.getKey();
+            String name = data.child("name").getValue(String.class);
+            String notes = data.child("notes").getValue(String.class);
+            Double lat = data.child("latitude").getValue(Double.class);
+            Double lng = data.child("longitude").getValue(Double.class);
+            Long createdAt = data.child("created_at").getValue(Long.class);
+            String assignedBuoy = data.child("assigned_buoy").getValue(String.class);
 
-                    if (name != null && lat != null && lng != null) {
-                        savedSpotList.add(new SavedSpot(spotId, name, notes, lat, lng, createdAt, assignedBuoy));
-                    }
-                }
-                if (savedSpotAdapter != null) {
-                    savedSpotAdapter.notifyDataSetChanged();
-                }
-                if (tvSpotsCount != null) {
-                    tvSpotsCount.setText(savedSpotList.size() + " / " + MAX_SAVED_SPOTS + " spots saved");
-                }
+            if (name != null && lat != null && lng != null) {
+                savedSpotList.add(new SavedSpot(spotId, name, notes, lat, lng, createdAt, assignedBuoy));
             }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {}
-        });
+        }
+        if (savedSpotAdapter != null) savedSpotAdapter.notifyDataSetChanged();
+        if (tvSpotsCount != null) {
+            tvSpotsCount.setText(savedSpotList.size() + " / " + MAX_SAVED_SPOTS + " spots saved");
+        }
+        renderSavedSpotMarkers();
+        finishSwipeRefresh();
     }
 
     private void deleteSavedSpot(SavedSpot spot) {

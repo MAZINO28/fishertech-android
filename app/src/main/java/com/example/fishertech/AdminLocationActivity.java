@@ -105,6 +105,13 @@ public class AdminLocationActivity extends AppCompatActivity implements OnMapRea
             btnSaveSpotAction = findViewById(R.id.btnSaveSpotAction);
             btnLocationHistory = findViewById(R.id.btnLocationHistory);
             swipeRefreshLayout = findViewById(R.id.swipeRefreshLayout);
+            View locationScrollView = findViewById(R.id.adminLocationScrollView);
+            MapTouchFrameLayout mapTouchFrame = findViewById(R.id.adminLocationMapTouch);
+            if (swipeRefreshLayout != null) {
+                swipeRefreshLayout.setOnChildScrollUpCallback((parent, child) ->
+                        (locationScrollView != null && locationScrollView.canScrollVertically(-1))
+                                || (mapTouchFrame != null && mapTouchFrame.isMapGestureInProgress()));
+            }
 
             if (toolbar != null) {
                 btnNotification = toolbar.findViewById(R.id.btnNotificationContainer);
@@ -270,8 +277,40 @@ public class AdminLocationActivity extends AppCompatActivity implements OnMapRea
     }
 
     private void showLocationHistoryDialog() {
-        List<SavedSpot> spots = new ArrayList<>(savedSpotList);
-        LocationHistoryBottomSheet.show(this, spots, this::selectSavedSpot);
+        mDatabase.child("spot_history").orderByChild("archived_at")
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        if (isFinishing() || isDestroyed()) return;
+                        List<SavedSpot> spots = new ArrayList<>();
+                        for (DataSnapshot data : snapshot.getChildren()) {
+                            String spotId = data.getKey();
+                            String name = data.child("name").getValue(String.class);
+                            String notes = data.child("notes").getValue(String.class);
+                            Double lat = data.child("latitude").getValue(Double.class);
+                            Double lng = data.child("longitude").getValue(Double.class);
+                            Long createdAt = data.child("created_at").getValue(Long.class);
+                            Long archivedAt = data.child("archived_at").getValue(Long.class);
+                            String assignedBuoy = data.child("assigned_buoy").getValue(String.class);
+
+                            if (name != null && lat != null && lng != null) {
+                                SavedSpot spot = new SavedSpot(spotId, name, notes, lat, lng,
+                                        createdAt, assignedBuoy);
+                                spot.archivedAt = archivedAt;
+                                spots.add(spot);
+                            }
+                        }
+                        LocationHistoryBottomSheet.show(
+                                AdminLocationActivity.this, spots, AdminLocationActivity.this::selectSavedSpot);
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        Toast.makeText(AdminLocationActivity.this,
+                                "Hindi ma-load ang location history: " + error.getMessage(),
+                                Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
 
     private void selectSavedSpot(SavedSpot spot) {
@@ -484,14 +523,33 @@ public class AdminLocationActivity extends AppCompatActivity implements OnMapRea
         mDatabase.child("all_saved_spots").addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
+                Map<String, Object> updates = new HashMap<>();
                 for (DataSnapshot data : snapshot.getChildren()) {
                     String buoy = data.child("assigned_buoy").getValue(String.class);
                     if (buoy != null && buoy.equals(assignedBuoy)) {
-                        data.getRef().removeValue();
+                        String previousSpotId = data.getKey();
+                        String historyId = mDatabase.child("spot_history").push().getKey();
+                        if (previousSpotId != null && historyId != null) {
+                            Map<String, Object> historyData = new HashMap<>();
+                            historyData.put("name", data.child("name").getValue());
+                            historyData.put("notes", data.child("notes").getValue());
+                            historyData.put("latitude", data.child("latitude").getValue());
+                            historyData.put("longitude", data.child("longitude").getValue());
+                            historyData.put("assigned_buoy", data.child("assigned_buoy").getValue());
+                            historyData.put("owner", data.child("owner").getValue());
+                            historyData.put("created_at", data.child("created_at").getValue());
+                            historyData.put("archived_at", System.currentTimeMillis());
+                            updates.put("spot_history/" + historyId, historyData);
+                            updates.put("all_saved_spots/" + previousSpotId, null);
+                        }
                     }
                 }
 
                 String spotId = mDatabase.child("all_saved_spots").push().getKey();
+                if (spotId == null) {
+                    Toast.makeText(AdminLocationActivity.this, "Hindi ma-save ang spot.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 Map<String, Object> spotData = new HashMap<>();
                 spotData.put("name", spotName);
                 spotData.put("latitude", selectedLat);
@@ -500,25 +558,26 @@ public class AdminLocationActivity extends AppCompatActivity implements OnMapRea
                 spotData.put("notes", notes);
                 spotData.put("assigned_buoy", assignedBuoy);
                 spotData.put("owner", user.getUid());
+                updates.put("all_saved_spots/" + spotId, spotData);
 
-                if (spotId != null) {
-                    mDatabase.child("all_saved_spots").child(spotId).setValue(spotData)
-                            .addOnSuccessListener(a -> {
-                                Toast.makeText(AdminLocationActivity.this, "Na-update ang spot para sa " + assignedBuoy, Toast.LENGTH_SHORT).show();
-                                if (userSelectedMarker != null) {
-                                    userSelectedMarker.remove();
-                                    userSelectedMarker = null;
-                                }
-                                if (actionButtonsLayout != null) {
-                                    actionButtonsLayout.setVisibility(View.GONE);
-                                }
-                            })
-                            .addOnFailureListener(e -> Toast.makeText(AdminLocationActivity.this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show());
-                }
+                mDatabase.updateChildren(updates)
+                        .addOnSuccessListener(a -> {
+                            Toast.makeText(AdminLocationActivity.this, "Na-update ang spot para sa " + assignedBuoy, Toast.LENGTH_SHORT).show();
+                            if (userSelectedMarker != null) {
+                                userSelectedMarker.remove();
+                                userSelectedMarker = null;
+                            }
+                            if (actionButtonsLayout != null) {
+                                actionButtonsLayout.setVisibility(View.GONE);
+                            }
+                        })
+                        .addOnFailureListener(e -> Toast.makeText(AdminLocationActivity.this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show());
             }
 
             @Override
-            public void onCancelled(@NonNull DatabaseError error) {}
+            public void onCancelled(@NonNull DatabaseError error) {
+                Toast.makeText(AdminLocationActivity.this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show();
+            }
         });
     }
 

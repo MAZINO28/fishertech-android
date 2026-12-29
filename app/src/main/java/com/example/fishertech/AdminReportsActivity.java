@@ -17,12 +17,15 @@ import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
+import com.bumptech.glide.Glide;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -48,6 +51,8 @@ public class AdminReportsActivity extends AppCompatActivity {
     private RadioGroup radioGroupCategory;
     private EditText etDescription, etAdditionalRemarks;
     private Button btnSubmitReport;
+    private Button btnAttachReportImage, btnClearReportImage;
+    private ImageView ivReportImagePreview;
     private RecyclerView rvReportFeed;
     private BottomNavigationView bottomNav;
     private ImageView notification;
@@ -57,6 +62,9 @@ public class AdminReportsActivity extends AppCompatActivity {
     private AdminReportAdapter reportAdapter;
     private DatabaseReference dbRef;
     private FirebaseAuth mAuth;
+    private Uri selectedReportImageUri;
+    private ActivityResultLauncher<String> imagePickerLauncher;
+    private String pendingReportScrollId;
 
     // ✅ Para sa Real-time Notification Badge Listener
     private DatabaseReference notifRef;
@@ -70,6 +78,15 @@ public class AdminReportsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin_reports);
 
+        imagePickerLauncher = registerForActivityResult(
+                new ActivityResultContracts.GetContent(), uri -> {
+                    if (uri == null) return;
+                    selectedReportImageUri = uri;
+                    Glide.with(AdminReportsActivity.this).load(uri).centerCrop().into(ivReportImagePreview);
+                    ivReportImagePreview.setVisibility(View.VISIBLE);
+                    btnClearReportImage.setVisibility(View.VISIBLE);
+                });
+
         mAuth = FirebaseAuth.getInstance();
         dbRef = FirebaseDatabase.getInstance().getReference();
         notifRef = FirebaseDatabase.getInstance().getReference().child("FisherTech").child("notifications");
@@ -78,10 +95,19 @@ public class AdminReportsActivity extends AppCompatActivity {
         etDescription = findViewById(R.id.etDescription);
         etAdditionalRemarks = findViewById(R.id.etAdditionalRemarks);
         btnSubmitReport = findViewById(R.id.btnSubmitReport);
+        btnAttachReportImage = findViewById(R.id.btnAttachReportImage);
+        btnClearReportImage = findViewById(R.id.btnClearReportImage);
+        ivReportImagePreview = findViewById(R.id.ivReportImagePreview);
         rvReportFeed = findViewById(R.id.rvReportFeed);
         bottomNav = findViewById(R.id.bottomNav);
         notification = findViewById(R.id.notification);
         swipeRefreshLayout = findViewById(R.id.swipeRefreshLayout);
+        if (swipeRefreshLayout != null) {
+            swipeRefreshLayout.setOnChildScrollUpCallback((parent, child) -> {
+                View scrollView = findViewById(R.id.adminReportsScrollView);
+                return scrollView != null && scrollView.canScrollVertically(-1);
+            });
+        }
 
         if (notification != null) {
             notification.setOnClickListener(v -> {
@@ -99,8 +125,8 @@ public class AdminReportsActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onDeleteClick(String reportId) {
-                deleteReportFromFirebase(reportId);
+            public void onDeleteClick(ReportPost post) {
+                deleteReportFromFirebase(post);
             }
         });
         rvReportFeed.setAdapter(reportAdapter);
@@ -111,6 +137,8 @@ public class AdminReportsActivity extends AppCompatActivity {
         }
 
         btnSubmitReport.setOnClickListener(v -> submitReportToFirebase());
+        btnAttachReportImage.setOnClickListener(v -> imagePickerLauncher.launch("image/*"));
+        btnClearReportImage.setOnClickListener(v -> clearSelectedReportImage());
         setupNavigation();
         bottomNavigationBadgeListener = new BottomNavigationBadgeListener(this, bottomNav);
     }
@@ -247,13 +275,37 @@ public class AdminReportsActivity extends AppCompatActivity {
         }
     }
 
-    private void deleteReportFromFirebase(String reportId) {
+    private void deleteReportFromFirebase(ReportPost post) {
+        if (post == null) return;
+        String reportId = post.getReportId();
         if (reportId != null) {
             dbRef.child("reports").child(reportId).removeValue()
                     .addOnSuccessListener(aVoid -> {
                         Toast.makeText(this, "Tagumpay na na-delete ang ulat.", Toast.LENGTH_SHORT).show();
+                        String imageUrl = post.getImageUrl();
+                        if (imageUrl != null && !imageUrl.trim().isEmpty()) {
+                            ReportImageUploader.deleteByPublicUrl(imageUrl,
+                                    new ReportImageUploader.DeleteCallback() {
+                                        @Override
+                                        public void onSuccess() {
+                                            Log.d("AdminReportsActivity",
+                                                    "Report image deleted or already absent.");
+                                        }
+
+                                        @Override
+                                        public void onFailure(int statusCode, String message) {
+                                            Log.e("AdminReportsActivity",
+                                                    "Report image deletion failed (" + statusCode + "): " + message);
+                                            Toast.makeText(AdminReportsActivity.this,
+                                                    "Ulat was deleted, but its image could not be removed: "
+                                                            + message,
+                                                    Toast.LENGTH_LONG).show();
+                                        }
+                                    });
+                        }
                     })
-                    .addOnFailureListener(e -> Toast.makeText(this, "Nabigo sa pag-delete: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                    .addOnFailureListener(e -> Toast.makeText(this,
+                            "Hindi na-delete ang ulat: " + e.getMessage(), Toast.LENGTH_LONG).show());
         }
     }
 
@@ -296,6 +348,7 @@ public class AdminReportsActivity extends AppCompatActivity {
                     String category = data.child("type").getValue(String.class);
                     String desc = data.child("description").getValue(String.class);
                     String remarks = data.child("additional_remarks").getValue(String.class);
+                    String imageUrl = data.child("imageUrl").getValue(String.class);
                     String uid = data.child("uid").getValue(String.class);
                     Long createdAtObj = data.child("created_at").getValue(Long.class);
                     final long createdAt = (createdAtObj != null) ? createdAtObj : 0L;
@@ -339,8 +392,10 @@ public class AdminReportsActivity extends AppCompatActivity {
                                         String name = userSnapshot.child("name").getValue(String.class);
                                         if (name == null) name = "ADMIN";
                                         String profileImageUrl = userSnapshot.child("profile_pic").getValue(String.class);
-                                        loadedPosts.add(new ReportPost(reportId, name, category, desc, remarks,
-                                                finalTime, profileImageUrl, createdAt));
+                                        ReportPost post = new ReportPost(reportId, name, category, desc, remarks,
+                                                finalTime, profileImageUrl, createdAt);
+                                        post.imageUrl = imageUrl;
+                                        loadedPosts.add(post);
 
                                         processedCount[0]++;
                                         if (processedCount[0] == totalChildren) {
@@ -350,8 +405,10 @@ public class AdminReportsActivity extends AppCompatActivity {
 
                                     @Override
                                     public void onCancelled(@NonNull DatabaseError error) {
-                                        loadedPosts.add(new ReportPost(reportId, "ADMIN", category, desc, remarks,
-                                                finalTime, null, createdAt));
+                                        ReportPost post = new ReportPost(reportId, "ADMIN", category, desc,
+                                                remarks, finalTime, null, createdAt);
+                                        post.imageUrl = imageUrl;
+                                        loadedPosts.add(post);
                                         processedCount[0]++;
                                         if (processedCount[0] == totalChildren) {
                                             finishLoadingReports(loadedPosts);
@@ -359,8 +416,10 @@ public class AdminReportsActivity extends AppCompatActivity {
                                     }
                                 });
                     } else {
-                        loadedPosts.add(new ReportPost(reportId, "ADMIN", category, desc, remarks,
-                                finalTime, null, createdAt));
+                        ReportPost post = new ReportPost(reportId, "ADMIN", category, desc, remarks,
+                                finalTime, null, createdAt);
+                        post.imageUrl = imageUrl;
+                        loadedPosts.add(post);
                         processedCount[0]++;
                         if (processedCount[0] == totalChildren) {
                             finishLoadingReports(loadedPosts);
@@ -383,8 +442,14 @@ public class AdminReportsActivity extends AppCompatActivity {
         postList.clear();
         postList.addAll(loadedPosts);
         reportAdapter.notifyDataSetChanged();
-        if (!postList.isEmpty()) {
-            rvReportFeed.scrollToPosition(0);
+        if (pendingReportScrollId != null) {
+            for (int i = 0; i < postList.size(); i++) {
+                if (pendingReportScrollId.equals(postList.get(i).reportId)) {
+                    rvReportFeed.scrollToPosition(i);
+                    pendingReportScrollId = null;
+                    break;
+                }
+            }
         }
         if (swipeRefreshLayout != null) swipeRefreshLayout.setRefreshing(false);
     }
@@ -409,33 +474,75 @@ public class AdminReportsActivity extends AppCompatActivity {
             return;
         }
 
-        if (user != null) {
-            String reportId = dbRef.child("reports").push().getKey();
-            long now = System.currentTimeMillis();
+        if (user == null) {
+            Toast.makeText(this, "Mag-login muna upang magpadala ng ulat.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        long now = System.currentTimeMillis();
+        btnSubmitReport.setEnabled(false);
+        if (selectedReportImageUri == null) {
+            saveReportToDatabase(user, cat, desc, remarks, now, null);
+            return;
+        }
 
-            Map<String, Object> reportData = new HashMap<>();
-            reportData.put("uid", user.getUid());
-            reportData.put("type", cat);
-            reportData.put("description", desc);
-            reportData.put("additional_remarks", remarks);
-            reportData.put("status", "received");
-            reportData.put("created_at", now);
+        Toast.makeText(this, "Ina-upload ang larawan...", Toast.LENGTH_SHORT).show();
+        ReportImageUploader.upload(getContentResolver(), selectedReportImageUri, "admin",
+                user.getUid(), now, new ReportImageUploader.Callback() {
+                    @Override
+                    public void onSuccess(String publicUrl) {
+                        saveReportToDatabase(user, cat, desc, remarks, now, publicUrl);
+                    }
 
-            if (reportId != null) {
-                dbRef.child("reports").child(reportId).setValue(reportData).addOnCompleteListener(task -> {
-                    if (task.isSuccessful()) {
-                        // ✅ Gumawa ng notification para makita ng lahat at mag-update ang badge count
-                        createAdminReportNotification(reportId, user.getUid(), cat, desc, now);
-
-                        etDescription.setText("");
-                        etAdditionalRemarks.setText("");
-                        radioGroupCategory.clearCheck();
-                        Toast.makeText(this, "Ulat naipadala na!", Toast.LENGTH_SHORT).show();
-                        loadReportsFromFirebase();
+                    @Override
+                    public void onFailure(String message) {
+                        btnSubmitReport.setEnabled(true);
+                        Toast.makeText(AdminReportsActivity.this,
+                                "Hindi na-upload ang larawan: " + message, Toast.LENGTH_LONG).show();
                     }
                 });
-            }
+    }
+
+    private void saveReportToDatabase(FirebaseUser user, String category, String description,
+                                     String remarks, long createdAt, String imageUrl) {
+        String reportId = dbRef.child("reports").push().getKey();
+        if (reportId == null) {
+            btnSubmitReport.setEnabled(true);
+            Toast.makeText(this, "Hindi makagawa ng report entry.", Toast.LENGTH_SHORT).show();
+            return;
         }
+        Map<String, Object> reportData = new HashMap<>();
+        reportData.put("uid", user.getUid());
+        reportData.put("type", category);
+        reportData.put("description", description);
+        reportData.put("additional_remarks", remarks);
+        reportData.put("status", "received");
+        reportData.put("created_at", createdAt);
+        if (imageUrl != null) reportData.put("imageUrl", imageUrl);
+
+        dbRef.child("reports").child(reportId).setValue(reportData).addOnCompleteListener(task -> {
+            btnSubmitReport.setEnabled(true);
+            if (task.isSuccessful()) {
+                pendingReportScrollId = reportId;
+                createAdminReportNotification(reportId, user.getUid(), category, description, createdAt);
+                etDescription.setText("");
+                etAdditionalRemarks.setText("");
+                radioGroupCategory.clearCheck();
+                clearSelectedReportImage();
+                Toast.makeText(this, "Ulat naipadala na!", Toast.LENGTH_SHORT).show();
+                loadReportsFromFirebase();
+            } else {
+                String message = task.getException() != null
+                        ? task.getException().getMessage() : "Hindi na-save ang ulat.";
+                Toast.makeText(this, "Hindi naipadala ang ulat: " + message, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void clearSelectedReportImage() {
+        selectedReportImageUri = null;
+        Glide.with(this).clear(ivReportImagePreview);
+        ivReportImagePreview.setVisibility(View.GONE);
+        btnClearReportImage.setVisibility(View.GONE);
     }
 
     // ✅ Helper method para gumawa ng notification mula sa admin reports side
@@ -508,7 +615,11 @@ public class AdminReportsActivity extends AppCompatActivity {
         public String additionalRemarks;
         public String timestamp;
         public String profileImageUrl;
+        public String imageUrl;
         public long createdAt;
+
+        public ReportPost() {
+        }
 
         public ReportPost(String reportId, String name, String category, String description, String additionalRemarks, String timestamp) {
             this(reportId, name, category, description, additionalRemarks, timestamp, null, 0L);
@@ -537,6 +648,14 @@ public class AdminReportsActivity extends AppCompatActivity {
 
         public String getProfileImageUrl() {
             return profileImageUrl;
+        }
+
+        public String getImageUrl() {
+            return imageUrl;
+        }
+
+        public void setImageUrl(String imageUrl) {
+            this.imageUrl = imageUrl;
         }
     }
 }

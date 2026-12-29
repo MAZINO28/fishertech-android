@@ -18,6 +18,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -86,7 +87,14 @@ public final class LocationHistoryBottomSheet {
 
         HistoryAdapter(List<SavedSpot> spots, OnSpotSelectedListener listener) {
             this.allSpots = new ArrayList<>(spots);
-            this.filteredSpots = new ArrayList<>(spots);
+            Collections.sort(this.allSpots, (first, second) -> {
+                Long firstDate = first.archivedAt != null ? first.archivedAt : first.createdAt;
+                Long secondDate = second.archivedAt != null ? second.archivedAt : second.createdAt;
+                if (firstDate == null) return secondDate == null ? 0 : 1;
+                if (secondDate == null) return -1;
+                return secondDate.compareTo(firstDate);
+            });
+            this.filteredSpots = new ArrayList<>(this.allSpots);
             this.listener = listener;
         }
 
@@ -129,9 +137,10 @@ public final class LocationHistoryBottomSheet {
                     ? spot.assignedBuoy.trim() : "Custom Spot");
             holder.coordinates.setText(String.format(Locale.getDefault(),
                     "%.4f° N, %.4f° E", spot.latitude, spot.longitude));
-            holder.date.setText(spot.createdAt != null
+            Long historyDate = spot.archivedAt != null ? spot.archivedAt : spot.createdAt;
+            holder.date.setText(historyDate != null
                     ? new SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
-                    .format(new Date(spot.createdAt))
+                    .format(new Date(historyDate))
                     : "Date unavailable");
             holder.itemView.setOnClickListener(view -> listener.onSpotSelected(spot));
         }

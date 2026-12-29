@@ -3,7 +3,7 @@ package com.example.fishertech;
 public class SavedSpot {
     public String spotId, name, notes;
     public double latitude, longitude;
-    public Long createdAt;
+    public Long createdAt, archivedAt;
     public String assignedBuoy;
 
     public SavedSpot() {

@@ -27,6 +27,7 @@
             android:layout_weight="1">
 
             <androidx.core.widget.NestedScrollView
+                android:id="@+id/reportScrollView"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:fillViewport="true"
@@ -124,6 +125,38 @@
                                 android:layout_height="1dp"
                                 android:layout_marginVertical="10dp"
                                 android:background="@color/divider" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnAttachReportImage"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="8dp"
+                                android:backgroundTint="@color/surface_card"
+                                android:text="Maglakip ng Larawan"
+                                android:textColor="@color/text_primary"
+                                app:icon="@drawable/gallery"
+                                app:iconGravity="textStart"
+                                app:iconPadding="8dp"
+                                app:iconTint="@color/text_primary" />
+
+                            <ImageView
+                                android:id="@+id/ivReportImagePreview"
+                                android:layout_width="match_parent"
+                                android:layout_height="180dp"
+                                android:background="@color/surface_card"
+                                android:contentDescription="Preview ng kalakip na larawan"
+                                android:scaleType="centerCrop"
+                                android:visibility="gone" />
+
+                            <Button
+                                android:id="@+id/btnClearReportImage"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="end"
+                                android:backgroundTint="@color/surface_card"
+                                android:text="Alisin ang larawan"
+                                android:textColor="@color/text_secondary"
+                                android:visibility="gone" />
 
                             <Button
                                 android:id="@+id/btnSubmitReport"

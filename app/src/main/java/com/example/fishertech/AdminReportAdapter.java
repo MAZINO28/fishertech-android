@@ -20,7 +20,7 @@ public class AdminReportAdapter extends RecyclerView.Adapter<AdminReportAdapter.
 
     public interface OnActionClickListener {
         void onSaveClick(AdminReportsActivity.ReportPost post);
-        void onDeleteClick(String reportId);
+        void onDeleteClick(AdminReportsActivity.ReportPost post);
     }
 
     public AdminReportAdapter(List<AdminReportsActivity.ReportPost> reportList, OnActionClickListener listener) {
@@ -52,6 +52,21 @@ public class AdminReportAdapter extends RecyclerView.Adapter<AdminReportAdapter.
         holder.tvDescription.setText(post.description);
         holder.tvTimestamp.setText(post.timestamp);
 
+        String imageUrl = post.getImageUrl();
+        if (imageUrl != null && !imageUrl.trim().isEmpty()) {
+            holder.ivReportAttachedImage.setVisibility(View.VISIBLE);
+            Glide.with(holder.ivReportAttachedImage)
+                    .load(imageUrl)
+                    .centerCrop()
+                    .into(holder.ivReportAttachedImage);
+            holder.ivReportAttachedImage.setOnClickListener(
+                    view -> ImageZoomDialog.show(view.getContext(), imageUrl));
+        } else {
+            holder.ivReportAttachedImage.setImageDrawable(null);
+            holder.ivReportAttachedImage.setOnClickListener(null);
+            holder.ivReportAttachedImage.setVisibility(View.GONE);
+        }
+
         if (post.additionalRemarks != null && !post.additionalRemarks.trim().isEmpty()) {
             holder.tvAdditionalRemarks.setVisibility(View.VISIBLE);
             holder.tvAdditionalRemarks.setText(post.additionalRemarks);
@@ -69,7 +84,7 @@ public class AdminReportAdapter extends RecyclerView.Adapter<AdminReportAdapter.
         // Delete button listener
         holder.btnDeleteReport.setOnClickListener(v -> {
             if (actionClickListener != null) {
-                actionClickListener.onDeleteClick(post.getReportId());
+                actionClickListener.onDeleteClick(post);
             }
         });
     }
@@ -82,7 +97,7 @@ public class AdminReportAdapter extends RecyclerView.Adapter<AdminReportAdapter.
     public static class ReportViewHolder extends RecyclerView.ViewHolder {
 
         TextView tvUserName, tvCategory, tvDescription, tvAdditionalRemarks, tvTimestamp;
-        ImageView ivAuthorProfile;
+        ImageView ivAuthorProfile, ivReportAttachedImage;
         Button btnSaveFile, btnDeleteReport;
 
         public ReportViewHolder(@NonNull View itemView) {
@@ -90,6 +105,7 @@ public class AdminReportAdapter extends RecyclerView.Adapter<AdminReportAdapter.
 
             tvUserName = itemView.findViewById(R.id.tvUserName);
             ivAuthorProfile = itemView.findViewById(R.id.ivAuthorProfile);
+            ivReportAttachedImage = itemView.findViewById(R.id.ivReportAttachedImage);
             tvCategory = itemView.findViewById(R.id.tvCategory);
             tvDescription = itemView.findViewById(R.id.tvDescription);
             tvAdditionalRemarks = itemView.findViewById(R.id.tvAdditionalRemarks);

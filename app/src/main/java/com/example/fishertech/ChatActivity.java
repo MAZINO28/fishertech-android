@@ -63,6 +63,7 @@ public class ChatActivity extends AppCompatActivity {
     private DatabaseReference notifRef;
     private ValueEventListener badgeListener;
     private BottomNavigationBadgeListener bottomNavigationBadgeListener;
+    private String pendingPostScrollId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -193,6 +194,10 @@ public class ChatActivity extends AppCompatActivity {
         notification = findViewById(R.id.notification);
         bottomNav = findViewById(R.id.bottomNav);
         swipeRefreshLayout = findViewById(R.id.swipeRefreshLayout);
+        if (swipeRefreshLayout != null) {
+            swipeRefreshLayout.setOnChildScrollUpCallback((parent, child) ->
+                    rvForumPosts != null && rvForumPosts.canScrollVertically(-1));
+        }
     }
 
     private void loadForumPosts() {
@@ -202,13 +207,14 @@ public class ChatActivity extends AppCompatActivity {
                 List<ForumPostTemp> tempPostList = new ArrayList<>();
 
                 for (DataSnapshot postSnap : snapshot.getChildren()) {
+                    String postId = postSnap.getKey();
                     String uid = postSnap.child("uid").getValue(String.class);
                     String content = postSnap.child("content").getValue(String.class);
                     Long createdAt = postSnap.child("created_at").getValue(Long.class);
 
-                    if (uid != null && content != null) {
+                    if (postId != null && uid != null && content != null) {
                         long timestamp = (createdAt != null) ? createdAt : 0L;
-                        tempPostList.add(new ForumPostTemp(uid, content, timestamp));
+                        tempPostList.add(new ForumPostTemp(postId, uid, content, timestamp));
                     }
                 }
 
@@ -234,8 +240,8 @@ public class ChatActivity extends AppCompatActivity {
                                     String profileImageUrl = userSnap.child("profile_pic").getValue(String.class);
                                     String timeString = formatTimestamp(temp.createdAt);
 
-                                    loadedPosts.add(new ForumPost(temp.uid, username, temp.content, timeString,
-                                            temp.createdAt, profileImageUrl));
+                                    loadedPosts.add(new ForumPost(temp.postId, temp.uid, username,
+                                            temp.content, timeString, temp.createdAt, profileImageUrl));
 
                                     if (loadedPosts.size() == totalPosts) {
                                         Collections.sort(loadedPosts, (p1, p2) -> Long.compare(p1.getCreatedAt(), p2.getCreatedAt()));
@@ -244,8 +250,14 @@ public class ChatActivity extends AppCompatActivity {
                                         forumList.addAll(loadedPosts);
                                         chatAdapter.notifyDataSetChanged();
 
-                                        if (!forumList.isEmpty()) {
-                                            rvForumPosts.scrollToPosition(forumList.size() - 1);
+                                        if (pendingPostScrollId != null) {
+                                            for (int i = 0; i < forumList.size(); i++) {
+                                                if (pendingPostScrollId.equals(forumList.get(i).getPostId())) {
+                                                    rvForumPosts.scrollToPosition(i);
+                                                    pendingPostScrollId = null;
+                                                    break;
+                                                }
+                                            }
                                         }
 
                                         if (swipeRefreshLayout != null) {
@@ -256,15 +268,21 @@ public class ChatActivity extends AppCompatActivity {
 
                                 @Override
                                 public void onCancelled(@NonNull DatabaseError error) {
-                                    loadedPosts.add(new ForumPost(temp.uid, "User", temp.content,
-                                            "Kamakailan lang", temp.createdAt, null));
+                                    loadedPosts.add(new ForumPost(temp.postId, temp.uid, "User",
+                                            temp.content, "Kamakailan lang", temp.createdAt, null));
                                     if (loadedPosts.size() == totalPosts) {
                                         Collections.sort(loadedPosts, (p1, p2) -> Long.compare(p1.getCreatedAt(), p2.getCreatedAt()));
                                         forumList.clear();
                                         forumList.addAll(loadedPosts);
                                         chatAdapter.notifyDataSetChanged();
-                                        if (!forumList.isEmpty()) {
-                                            rvForumPosts.scrollToPosition(forumList.size() - 1);
+                                        if (pendingPostScrollId != null) {
+                                            for (int i = 0; i < forumList.size(); i++) {
+                                                if (pendingPostScrollId.equals(forumList.get(i).getPostId())) {
+                                                    rvForumPosts.scrollToPosition(i);
+                                                    pendingPostScrollId = null;
+                                                    break;
+                                                }
+                                            }
                                         }
                                         if (swipeRefreshLayout != null) {
                                             swipeRefreshLayout.setRefreshing(false);
@@ -357,6 +375,7 @@ public class ChatActivity extends AppCompatActivity {
                                     createForumNotification(postId, user.getUid(), message, now);
 
                                     Toast.makeText(ChatActivity.this, "Nai-post na!", Toast.LENGTH_SHORT).show();
+                                    pendingPostScrollId = postId;
                                     loadForumPosts();
                                 })
                                 .addOnFailureListener(e -> Toast.makeText(ChatActivity.this, "Error sa pag-post.", Toast.LENGTH_SHORT).show());
@@ -433,10 +452,11 @@ public class ChatActivity extends AppCompatActivity {
     }
 
     private static class ForumPostTemp {
-        String uid, content;
+        String postId, uid, content;
         long createdAt;
 
-        public ForumPostTemp(String uid, String content, long createdAt) {
+        public ForumPostTemp(String postId, String uid, String content, long createdAt) {
+            this.postId = postId;
             this.uid = uid;
             this.content = content;
             this.createdAt = createdAt;

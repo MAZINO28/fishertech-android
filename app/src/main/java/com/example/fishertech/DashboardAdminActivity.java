@@ -79,14 +79,13 @@ public class DashboardAdminActivity extends AppCompatActivity {
 
         fetchRealtimeData();
         fetchLiveWeather();
-        fetchLatestAnnouncement();
 
         if (swipeRefreshLayout != null) {
             swipeRefreshLayout.setOnRefreshListener(() -> {
                 fetchLiveWeather();
-                fetchLatestAnnouncement();
-                updateActivityLog();
-                swipeRefreshLayout.setRefreshing(false);
+                if (swipeRefreshLayout != null) {
+                    swipeRefreshLayout.setRefreshing(false);
+                }
             });
         }
 
@@ -212,6 +211,11 @@ public class DashboardAdminActivity extends AppCompatActivity {
         cardRecentAnnouncement = findViewById(R.id.cardRecentAnnouncement);
         cardFishCatch = findViewById(R.id.cardFishCatch);
         swipeRefreshLayout = findViewById(R.id.swipeRefreshLayout);
+        View scrollView = findViewById(R.id.dashboardAdminScrollView);
+        if (swipeRefreshLayout != null) {
+            swipeRefreshLayout.setOnChildScrollUpCallback((parent, child) ->
+                    scrollView != null && scrollView.canScrollVertically(-1));
+        }
 
         View toolbarView = findViewById(R.id.toolbar);
         if (toolbarView != null) {
@@ -235,90 +239,92 @@ public class DashboardAdminActivity extends AppCompatActivity {
         }
     }
 
-    private void fetchLatestAnnouncement() {
-        mRefReports.orderByChild("created_at").limitToLast(1).addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (snapshot.exists()) {
-                    for (DataSnapshot snap : snapshot.getChildren()) {
-                        String uid = snap.child("uid").getValue(String.class);
-                        String storedProfileUrl = snap.child("profileImageUrl").getValue(String.class);
-                        final String reportProfileUrl = storedProfileUrl != null
-                                ? storedProfileUrl : snap.child("profile_pic").getValue(String.class);
+    private void updateLatestAnnouncement(@NonNull DataSnapshot reportsSnapshot) {
+        DataSnapshot latestReport = null;
+        long latestTimestamp = Long.MIN_VALUE;
+        for (DataSnapshot report : reportsSnapshot.getChildren()) {
+            Long createdAt = report.child("created_at").getValue(Long.class);
+            long timestamp = createdAt != null ? createdAt : Long.MIN_VALUE;
+            if (latestReport == null || timestamp > latestTimestamp) {
+                latestReport = report;
+                latestTimestamp = timestamp;
+            }
+        }
 
-                        String category = snap.child("type").getValue(String.class);
-                        if (category == null) category = snap.child("category").getValue(String.class);
+        if (latestReport != null) {
+            DataSnapshot snap = latestReport;
+            String uid = snap.child("uid").getValue(String.class);
+            String storedProfileUrl = snap.child("profileImageUrl").getValue(String.class);
+            String reportProfileUrl = storedProfileUrl != null
+                    ? storedProfileUrl : snap.child("profile_pic").getValue(String.class);
 
-                        String description = snap.child("description").getValue(String.class);
+            String category = snap.child("type").getValue(String.class);
+            if (category == null) category = snap.child("category").getValue(String.class);
 
-                        String additionalRemarks = snap.child("additional_remarks").getValue(String.class);
-                        if (additionalRemarks == null) additionalRemarks = snap.child("additional").getValue(String.class);
+            String description = snap.child("description").getValue(String.class);
 
-                        Long createdAt = snap.child("created_at").getValue(Long.class);
+            String additionalRemarks = snap.child("additional_remarks").getValue(String.class);
+            if (additionalRemarks == null) additionalRemarks = snap.child("additional").getValue(String.class);
 
-                        if (tvReportCategory != null) {
-                            tvReportCategory.setText(category != null ? category : "Ulat sa Dagat");
-                        }
-                        if (tvAnnouncementMessage != null) {
-                            tvAnnouncementMessage.setText(description != null ? description : "Walang detalye.");
-                        }
+            Long createdAt = snap.child("created_at").getValue(Long.class);
 
-                        if (tvReportAdditional != null) {
-                            if (additionalRemarks != null && !additionalRemarks.isEmpty()) {
-                                tvReportAdditional.setText(additionalRemarks);
-                                tvReportAdditional.setVisibility(View.VISIBLE);
-                            } else {
-                                tvReportAdditional.setVisibility(View.GONE);
-                            }
-                        }
+            if (tvReportCategory != null) {
+                tvReportCategory.setText(category != null ? category : "Ulat sa Dagat");
+            }
+            if (tvAnnouncementMessage != null) {
+                tvAnnouncementMessage.setText(description != null ? description : "Walang detalye.");
+            }
 
-                        if (tvAnnouncementTime != null && createdAt != null) {
-                            SimpleDateFormat sdf = new SimpleDateFormat("h:mm a", Locale.getDefault());
-                            tvAnnouncementTime.setText(sdf.format(new Date(createdAt)));
-                        } else if (tvAnnouncementTime != null) {
-                            tvAnnouncementTime.setText("Kamakailan lang");
-                        }
-
-                        if (uid != null) {
-                            DatabaseReference userRef = FirebaseDatabase.getInstance().getReference()
-                                    .child("FisherTech").child("Users").child(uid);
-                            userRef.addListenerForSingleValueEvent(new ValueEventListener() {
-                                @Override
-                                public void onDataChange(@NonNull DataSnapshot userSnap) {
-                                    String name = userSnap.child("name").getValue(String.class);
-                                    String profileImageUrl = reportProfileUrl != null
-                                            ? reportProfileUrl
-                                            : userSnap.child("profile_pic").getValue(String.class);
-                                    if (tvReportUserName != null) {
-                                        tvReportUserName.setText(name != null ? name : "Mangingisda");
-                                    }
-                                    loadReportAuthorProfile(profileImageUrl);
-                                }
-
-                                @Override
-                                public void onCancelled(@NonNull DatabaseError error) {
-                                    if (tvReportUserName != null) tvReportUserName.setText("Mangingisda");
-                                    loadReportAuthorProfile(null);
-                                }
-                            });
-                        } else {
-                            if (tvReportUserName != null) tvReportUserName.setText("Mangingisda");
-                            loadReportAuthorProfile(reportProfileUrl);
-                        }
-                    }
+            if (tvReportAdditional != null) {
+                if (additionalRemarks != null && !additionalRemarks.isEmpty()) {
+                    tvReportAdditional.setText(additionalRemarks);
+                    tvReportAdditional.setVisibility(View.VISIBLE);
                 } else {
-                    if (tvReportUserName != null) tvReportUserName.setText("Walang Ulat");
-                    loadReportAuthorProfile(null);
-                    if (tvReportCategory != null) tvReportCategory.setText("");
-                    if (tvAnnouncementMessage != null) tvAnnouncementMessage.setText("Wala pang nai-post na ulat.");
-                    if (tvReportAdditional != null) tvReportAdditional.setVisibility(View.GONE);
-                    if (tvAnnouncementTime != null) tvAnnouncementTime.setText("");
+                    tvReportAdditional.setVisibility(View.GONE);
                 }
             }
 
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {}
-        });
+            if (tvAnnouncementTime != null && createdAt != null) {
+                SimpleDateFormat sdf = new SimpleDateFormat("h:mm a", Locale.getDefault());
+                tvAnnouncementTime.setText(sdf.format(new Date(createdAt)));
+            } else if (tvAnnouncementTime != null) {
+                tvAnnouncementTime.setText("Kamakailan lang");
+            }
+
+            if (uid != null) {
+                DatabaseReference userRef = FirebaseDatabase.getInstance().getReference()
+                        .child("FisherTech").child("Users").child(uid);
+                userRef.addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot userSnap) {
+                        String name = userSnap.child("name").getValue(String.class);
+                        String profileImageUrl = reportProfileUrl != null
+                                ? reportProfileUrl
+                                : userSnap.child("profile_pic").getValue(String.class);
+                        if (tvReportUserName != null) {
+                            tvReportUserName.setText(name != null ? name : "Mangingisda");
+                        }
+                        loadReportAuthorProfile(profileImageUrl);
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        if (tvReportUserName != null) tvReportUserName.setText("Mangingisda");
+                        loadReportAuthorProfile(null);
+                    }
+                });
+            } else {
+                if (tvReportUserName != null) tvReportUserName.setText("Mangingisda");
+                loadReportAuthorProfile(reportProfileUrl);
+            }
+        } else {
+            if (tvReportUserName != null) tvReportUserName.setText("Walang Ulat");
+            loadReportAuthorProfile(null);
+            if (tvReportCategory != null) tvReportCategory.setText("");
+            if (tvAnnouncementMessage != null) tvAnnouncementMessage.setText("Wala pang nai-post na ulat.");
+            if (tvReportAdditional != null) tvReportAdditional.setVisibility(View.GONE);
+            if (tvAnnouncementTime != null) tvAnnouncementTime.setText("");
+        }
     }
 
     private void loadReportAuthorProfile(String profileImageUrl) {
@@ -497,8 +503,8 @@ public class DashboardAdminActivity extends AppCompatActivity {
                     long count = snapshot.getChildrenCount();
                     tvReportCount.setText(String.valueOf(count));
                 }
-                fetchLatestAnnouncement();
-                updateActivityLog();
+                updateLatestAnnouncement(snapshot);
+                updateActivityLog(snapshot);
             }
             @Override public void onCancelled(@NonNull DatabaseError error) {}
         });
@@ -512,39 +518,43 @@ public class DashboardAdminActivity extends AppCompatActivity {
         });
     }
 
-    private void updateActivityLog() {
-        if (layoutActivityLog != null) {
-            mRefReports.orderByChild("created_at").limitToLast(1).addListenerForSingleValueEvent(new ValueEventListener() {
-                @Override
-                public void onDataChange(@NonNull DataSnapshot snapshot) {
-                    layoutActivityLog.removeAllViews();
-                    TextView logEntry = new TextView(DashboardAdminActivity.this);
-
-                    if (snapshot.exists()) {
-                        for (DataSnapshot snap : snapshot.getChildren()) {
-                            Long createdAt = snap.child("created_at").getValue(Long.class);
-                            String timeString = "Kamakailan lang";
-                            if (createdAt != null) {
-                                SimpleDateFormat sdf = new SimpleDateFormat("MMM d, yyyy • h:mm a", Locale.getDefault());
-                                timeString = sdf.format(new Date(createdAt));
-                            }
-                            logEntry.setText("Pinakahuling Aktibidad: May natanggap na ulat noong " + timeString + ".");
-                        }
-                    } else {
-                        logEntry.setText("Walang natanggap na bagong ulat o aktibidad sa kasalukuyan.");
-                    }
-
-                    logEntry.setTextColor(ContextCompat.getColor(
-                            DashboardAdminActivity.this, R.color.text_primary));
-                    logEntry.setPadding(20, 20, 20, 20);
-                    logEntry.setTextSize(13);
-                    layoutActivityLog.addView(logEntry);
-                }
-
-                @Override
-                public void onCancelled(@NonNull DatabaseError error) {}
-            });
+    private void updateActivityLog(@NonNull DataSnapshot reportsSnapshot) {
+        if (layoutActivityLog == null) return;
+        TextView logEntry;
+        if (layoutActivityLog.getChildCount() > 0
+                && layoutActivityLog.getChildAt(0) instanceof TextView) {
+            logEntry = (TextView) layoutActivityLog.getChildAt(0);
+        } else {
+            logEntry = new TextView(this);
+            logEntry.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
+            logEntry.setPadding(20, 20, 20, 20);
+            logEntry.setTextSize(13);
+            layoutActivityLog.removeAllViews();
+            layoutActivityLog.addView(logEntry);
         }
+
+        DataSnapshot latestReport = null;
+        long latestTimestamp = Long.MIN_VALUE;
+        for (DataSnapshot report : reportsSnapshot.getChildren()) {
+            Long createdAt = report.child("created_at").getValue(Long.class);
+            long timestamp = createdAt != null ? createdAt : Long.MIN_VALUE;
+            if (latestReport == null || timestamp > latestTimestamp) {
+                latestReport = report;
+                latestTimestamp = timestamp;
+            }
+        }
+
+        if (latestReport == null) {
+            logEntry.setText("Walang natanggap na bagong ulat o aktibidad sa kasalukuyan.");
+            return;
+        }
+        Long createdAt = latestReport.child("created_at").getValue(Long.class);
+        String timeString = createdAt != null
+                ? new SimpleDateFormat("MMM d, yyyy • h:mm a", Locale.getDefault())
+                .format(new Date(createdAt))
+                : "Kamakailan lang";
+        logEntry.setText("Pinakahuling Aktibidad: May natanggap na ulat noong "
+                + timeString + ".");
     }
 
     private void setupNotification() {

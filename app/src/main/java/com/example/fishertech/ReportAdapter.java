@@ -46,6 +46,21 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
         holder.tvDescription.setText(post.description);
         holder.tvTimestamp.setText(post.timestamp);
 
+        String imageUrl = post.getImageUrl();
+        if (imageUrl != null && !imageUrl.trim().isEmpty()) {
+            holder.ivReportAttachedImage.setVisibility(View.VISIBLE);
+            Glide.with(holder.ivReportAttachedImage)
+                    .load(imageUrl)
+                    .centerCrop()
+                    .into(holder.ivReportAttachedImage);
+            holder.ivReportAttachedImage.setOnClickListener(
+                    view -> ImageZoomDialog.show(view.getContext(), imageUrl));
+        } else {
+            holder.ivReportAttachedImage.setImageDrawable(null);
+            holder.ivReportAttachedImage.setOnClickListener(null);
+            holder.ivReportAttachedImage.setVisibility(View.GONE);
+        }
+
         if (post.additionalRemarks != null && !post.additionalRemarks.trim().isEmpty()) {
             holder.tvAdditionalRemarks.setVisibility(View.VISIBLE);
             holder.tvAdditionalRemarks.setText(post.additionalRemarks);
@@ -68,13 +83,14 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
 
     public static class ReportViewHolder extends RecyclerView.ViewHolder {
         TextView tvUserName, tvCategory, tvDescription, tvAdditionalRemarks, tvTimestamp;
-        ImageView ivAuthorProfile;
+        ImageView ivAuthorProfile, ivReportAttachedImage;
         Button btnSaveFile;
 
         public ReportViewHolder(@NonNull View itemView) {
             super(itemView);
             tvUserName = itemView.findViewById(R.id.tvUserName);
             ivAuthorProfile = itemView.findViewById(R.id.ivAuthorProfile);
+            ivReportAttachedImage = itemView.findViewById(R.id.ivReportAttachedImage);
             tvCategory = itemView.findViewById(R.id.tvCategory);
             tvDescription = itemView.findViewById(R.id.tvDescription);
             tvAdditionalRemarks = itemView.findViewById(R.id.tvAdditionalRemarks);

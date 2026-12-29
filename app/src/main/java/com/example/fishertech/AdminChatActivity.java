@@ -64,6 +64,7 @@ public class AdminChatActivity extends AppCompatActivity {
     private ValueEventListener badgeListener;
     private BottomNavigationBadgeListener bottomNavigationBadgeListener;
     private ValueEventListener forumPostsListener;
+    private String pendingPostScrollId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -192,6 +193,10 @@ public class AdminChatActivity extends AppCompatActivity {
         notification = findViewById(R.id.notification);
         bottomNav = findViewById(R.id.bottomNav);
         swipeRefreshLayout = findViewById(R.id.swipeRefreshLayout);
+        if (swipeRefreshLayout != null) {
+            swipeRefreshLayout.setOnChildScrollUpCallback((parent, child) ->
+                    rvForumPosts != null && rvForumPosts.canScrollVertically(-1));
+        }
     }
 
     private void loadForumPosts() {
@@ -284,8 +289,14 @@ public class AdminChatActivity extends AppCompatActivity {
                                         Collections.sort(forumList, (p1, p2) -> Long.compare(p1.getCreatedAt(), p2.getCreatedAt()));
                                         chatAdapter.notifyDataSetChanged();
 
-                                        if (!forumList.isEmpty()) {
-                                            rvForumPosts.scrollToPosition(forumList.size() - 1);
+                                        if (pendingPostScrollId != null) {
+                                            for (int i = 0; i < forumList.size(); i++) {
+                                                if (pendingPostScrollId.equals(forumList.get(i).getPostId())) {
+                                                    rvForumPosts.scrollToPosition(i);
+                                                    pendingPostScrollId = null;
+                                                    break;
+                                                }
+                                            }
                                         }
                                         if (swipeRefreshLayout != null) swipeRefreshLayout.setRefreshing(false);
                                     }
@@ -359,6 +370,7 @@ public class AdminChatActivity extends AppCompatActivity {
                                 .addOnSuccessListener(aVoid -> {
                                     createAdminForumNotification(postId, user.getUid(), message, now);
                                     Toast.makeText(AdminChatActivity.this, "Nai-post na!", Toast.LENGTH_SHORT).show();
+                                    pendingPostScrollId = postId;
                                     loadForumPosts();
                                 })
                                 .addOnFailureListener(e -> Toast.makeText(AdminChatActivity.this, "Error sa pag-post.", Toast.LENGTH_SHORT).show());
